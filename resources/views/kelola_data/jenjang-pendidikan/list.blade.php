@@ -6,7 +6,7 @@
     {{-- <script src="https://cdn.tailwindcss.com"></script> --}}
 
     <!-- OrgChart.js -->
-    <script src="https://balkan.app/js/OrgChart.js"></script>
+    <script src="https://balkan.app/js/OrgChart.js" defer></script>
     <style>
         .max-w-100 {
             max-width: 100% !important;
@@ -39,7 +39,7 @@
             <x-print-tb target_id="formasiTable"></x-print-tb>
             <x-export-csv-tb target_id="formasiTable"></x-export-csv-tb>
 
-            <a href="{{ route('manage.formasi.new') }}" class="flex rounded-[5.874740123748779px]">
+            <a href="{{ route('manage.jenjang-pendidikan.new') }}" class="flex rounded-[5.874740123748779px]">
                 <div
                     class="flex justify-center items-center gap-[5.874740123748779px] bg-[#0070ff] px-[11.749480247497559px] py-[7.343425273895264px] rounded-[5.874740123748779px] border border-[#0070ff] hover:bg-[#005fe0] transition">
                     <i class="bi bi-plus text-sm text-white"></i>
@@ -61,49 +61,49 @@
                 <x-tb-td type="select" type="select" nama="bagian" sorting=true>Bidang Pendidikan</x-tb-td>
                 <x-tb-td nama="tipe_bagian" sorting=true>Tahun Lulus</x-tb-td>
                 <x-tb-td nama="kuota" sorting=true>Action</x-tb-td>
-                {{-- <x-tb-td nama="email_pribadi"></x-tb-td> --}}
             </x-slot:table_header>
 
             <x-slot:table_column>
                 @forelse ($results as $result)
-                    {{-- {{ dd($formation) }} --}}
                     <x-tb-cl id="">
                         <x-tb-cl-fill>
 
                             {{ $result->nama_lengkap }}
                         </x-tb-cl-fill>
-                        <x-tb-cl-fill>
+                        <x-tb-cl-fill clsText="text-center">
                             {{ isset($result['pendidikan_data']->refJenjangPendidikan) ? $result['pendidikan_data']->refJenjangPendidikan->jenjang_pendidikan : '-' }}
                         </x-tb-cl-fill>
                         <x-tb-cl-fill>
                             {{-- {{ dd($result['pendidikan_data']->bidang_pendidikan) }} --}}
                             {{ isset($result['pendidikan_data']->bidang_pendidikan) ? $result['pendidikan_data']->bidang_pendidikan : '-' }}
                         </x-tb-cl-fill>
-                        <x-tb-cl-fill>
+                        <x-tb-cl-fill clsText="text-center">
                             {{ isset($result['pendidikan_data']->tahun_lulus) ? $result['pendidikan_data']->tahun_lulus : '-' }}
                         </x-tb-cl-fill>
                         <x-tb-cl-fill>
                             <div class="flex items-center justify-center gap-3">
-                                <button data-bs-target="#formasi-update" data-bs-toggle="modal" onclick="open_modal(this)"
+                                <a
+                                href="{{ route('manage.jenjang-pendidikan.history', ['idUser' => $result->id]) }}"
                                     class="px-3 py-1.5 border open-modal border-[#0070ff] text-[#0070ff] rounded-md text-xs font-medium hover:bg-[#0070ff] hover:text-white transition">
                                     View Data
-                                </button>
+                                </a>
                                 <div class="dropdown">
                                     <button class="btn btn-light btn-sm" data-bs-toggle="dropdown">
                                         ⋮
                                     </button>
                                     <ul class="dropdown-menu">
-                                        @if ($result->id_pendidikan_tertinggi != null)
+                                        @if ($result->id_pendidikan_tertinggi != null && isset($result->pendidikan_data->id))
                                             <li>
-                                                <a href={{ route('manage.jenjang-pendidikan.update', ['id_jp' => $result->id_pendidikan_tertinggi]) }}
-                                                    {{-- <a href="{{ route('manage.jenjang-pendidikan.update', ['id_jp' => $result->id_pendidikan_tertinggi]) }}"> --}}
+                                                <a
+                                                    href="{{ route('manage.jenjang-pendidikan.update', ['id_jp' => $result->pendidikan_data->id]) }}"
                                                     class="dropdown-item hover:bg-blue-500 hover:text-white" href="#">
-                                                    Ubah Data
+                                                        Ubah Data
                                                 </a>
                                             </li>
+
                                         @endif
                                         <li>
-                                            <a href={{ route('manage.jenjang-pendidikan.new', ['id_user' => $result->id]) }}
+                                            <a href="{{ route('manage.jenjang-pendidikan.new', ['id_user' => $result->id]) }}"
                                                 class="dropdown-item hover:bg-blue-500 hover:text-white" href="#">
                                                 Input Pendidikan
                                             </a>

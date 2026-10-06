@@ -5,24 +5,29 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\PelaporanPekerjaan;
 use App\Models\TargetKinerjaHarian;
+use App\Models\User;
 
 class PelaporanPekerjaanSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        $harian = TargetKinerjaHarian::take(3)->get();
+        $harian = TargetKinerjaHarian::first();
+        $user = User::first();
 
-        foreach ($harian as $h) {
+        if ($harian && $user) {
             PelaporanPekerjaan::create([
-                'target_harian_id' => $h->id,
-                'realisasi' => 'Telah dilakukan kegiatan: ' . $h->pekerjaan,
-                'referensi_set_target_id' => $h->id,
-                'realisasi_jumlah' => $h->jumlah ?? 1,
-                'realisasi_waktu_minutes' => $h->waktu_minutes ?? 0,
-                'approved_jumlah' => null,
-                'approved_waktu_minutes' => null,
-                'created_by' => null,
-                'approved_by' => null,
+                'user_id'                 => $user->id,
+                'target_harian_id'        => $harian->id,
+                'tanggal'                 => now()->toDateString(),
+                'deskripsi'               => 'Mengerjakan laporan penelitian bab 1 dan 2',
+                'menit_kerja'             => 120,
+                'realisasi'               => 'Selesai bab 1 dan 2',
+                'status'                  => 'pending',
+                'waktu_pengerjaan'        => 90,
+                'waktu_validasi_atasan'   => 100,
+                'created_by'              => $user->id,
+                'realisasi_jumlah'        => 1,
+                'realisasi_waktu_minutes' => 120,
             ]);
         }
     }

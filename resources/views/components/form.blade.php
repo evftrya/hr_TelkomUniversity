@@ -28,16 +28,21 @@
 
 
     <div class="flex justify-end gap-3 mt-6">
+
         @if ($cancelRoute)
             <a href="{{ $cancelRoute }}"
                 class="px-6 py-2 active:scale-95 bg-gray-300 text-gray-700 rounded-md font-medium hover:bg-gray-400 transition">
                 Batal
             </a>
         @endif
+        <button type="button" onclick="confirmReset(this)"
+            class="px-6 py-2 active:scale-95 bg-gray-200 text-gray-700 rounded-md font-medium hover:bg-gray-300 transition">
+            Reset
+        </button>
         <button type="submit" id="button_{{ $id }}" onclick="form_loading(this)"
             class="px-6 py-2 active:scale-95 bg-black text-white rounded-md font-medium hover:bg-gray-800 transition flex items-center gap-2">
 
-            <?xml version="1.0" encoding="utf-8"?>
+            {{-- <?xml version="1.0" encoding="utf-8"?> --}}
             <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
                 xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" fill="white" viewBox="0 0 122.88 108.95"
                 style="enable-background:new 0 0 122.88 108.95" xml:space="preserve">
@@ -54,27 +59,67 @@
 </form>
 
 
-<script>
-    function form_loading(elemen) {
-        console.log(elemen.checkValidity())
-        if (!elemen.closest('form').checkValidity()) {
-            console.log('masuk', 'cek')
-            Pop_message('Validasi Data', 'Silakan periksa kembali dan lengkapi semua field yang bertanda *.', false,
-                'warning');
-            return;
-        } {
-            console.log('masuk', 'proses')
-            Pop_message('Mohon Tunggu....', 'Sedang melakukan validasi data', true);
-        }
-
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === "F2" || e.keyCode === 114) {
-            console.log('masuk f2')
-            e.preventDefault(); // cegah fungsi default (kalau ada)
-            document.getElementById('button_{{ $id }}').click();
+@push('script-under-base')
+    <script>
+        function form_loading(elemen) {
+            console.log(elemen.checkValidity())
+            if (!elemen.closest('form').checkValidity()) {
+                console.log('masuk', 'cek')
+                Pop_message('Validasi Data', 'Silakan periksa kembali dan lengkapi semua field yang bertanda *.', false,
+                    'warning');
+                return;
+            } {
+                console.log('masuk', 'proses')
+                Pop_message('Mohon Tunggu....', 'Sedang melakukan validasi data', true);
+            }
 
         }
-    });
-</script>
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "F2" || e.keyCode === 114) {
+                console.log('masuk f2')
+                e.preventDefault(); // cegah fungsi default (kalau ada)
+                document.getElementById('button_{{ $id }}').click();
+
+            }
+        });
+    </script>
+
+
+    {{-- validasi reset button  --}}
+    <script>
+        function confirmReset(el) {
+            const form = el.closest('form');
+
+            Swal.fire({
+                title: 'Yakin ingin reset?',
+                text: 'Semua input akan dikosongkan!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, reset',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#111827',
+                cancelButtonColor: '#6b7280'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.reset();
+
+                    // optional: kosongkan total (bukan default)
+                    form.querySelectorAll('input, textarea, select').forEach(el => {
+                        if (el.type !== 'hidden' && el.type !== 'submit' && el.type !== 'button') {
+                            el.value = '';
+                        }
+                    });
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Form telah direset',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+    </script>
+@endpush

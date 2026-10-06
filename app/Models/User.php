@@ -27,7 +27,6 @@ class User extends Authenticatable
     protected $fillable = [
         'nama_lengkap',
         'telepon',
-        // 'emergency_contact_phone',
         'alamat',
         'nik',
         'email_institusi',
@@ -38,11 +37,17 @@ class User extends Authenticatable
         'tgl_bergabung',
         'email_pribadi',
         'email_verified_at',
+        'verified_code',
+        'expired_at',
         'username',
         'password',
         'is_admin',
         'is_new',
+        'flash',
         'remember_token',
+        // ERD USERS fields
+        'unit_id',  // FK -> units
+        'role',     // enum: admin|atasan|pegawai
     ];
 
     /**
@@ -81,7 +86,29 @@ class User extends Authenticatable
     public function active_nip()
     {
         return $this->hasMany(RiwayatNip::class, 'users_id', 'id')
-            ->whereNull('tmt_selesai');
+            ->where(function ($query) {
+                $query->whereNull('tmt_selesai')
+                    ->orWhereDate('tmt_selesai', '>=', now());
+            });
+    }
+
+    public function scopeNoActiveNip($query)
+    {
+        return $query->whereDoesntHave('riwayatNip', function ($q) {
+            $q->where(function ($sub) {
+                $sub->whereNull('tmt_selesai')
+                    ->orWhereDate('tmt_selesai', '>=', now());
+            });
+        });
+    }
+
+    public function last_studi()
+    {
+        // Relasi ke riwayat jenjang pendidikan terakhir berdasarkan urutan tertinggi
+        return $this->hasOne(RiwayatJenjangPendidikan::class, 'users_id')
+            ->join('ref_jenjang_pendidikans as ref', 'ref.id', '=', 'riwayat_jenjang_pendidikans.jenjang_pendidikan_id')
+            ->orderByDesc('ref.urutan')
+            ->select('riwayat_jenjang_pendidikans.*', 'ref.jenjang_pendidikan', 'ref.urutan');
     }
 
     public function last_studi()
@@ -118,9 +145,51 @@ class User extends Authenticatable
         return $this->hasOne(RefBagian::class, 'id', 'bagian_id');
     }
 
+    // ── Relasi ERD (USERS) ──────────────────────────────────────────────────
+
+    /**
+     * Unit tempat user bernaung (ERD: USERS.unit_id -> UNITS).
+     */
+    public function unit()
+    {
+        return $this->belongsTo(\App\Models\Unit::class, 'unit_id');
+    }
+
+    /**
+     * Pelaporan kinerja yang dibuat oleh user ini (ERD: USERS -> PELAPORAN_KINERJA).
+     */
+    public function pelaporanKinerja()
+    {
+        return $this->hasMany(\App\Models\PelaporanPekerjaan::class, 'user_id');
+    }
+
+    /**
+     * Pelaporan kinerja yang disetujui/di-review oleh user ini sebagai atasan.
+     */
+    public function pelaporanKinerjaAtasan()
+    {
+        return $this->hasMany(\App\Models\PelaporanPekerjaan::class, 'atasan_id');
+    }
+
     /**
      * Auto-generate UUID when creating new User
      */
+    /**
+     * Relasi ke data presensi log harian.
+     */
+    public function presensis()
+    {
+        return $this->hasMany(Presensi::class, 'user_id');
+    }
+
+    public function getRoleAttribute($value)
+    {
+        if (session()->has('impersonate_role')) {
+            return session('impersonate_role');
+        }
+        return $value ?? 'pegawai';
+    }
+
     protected static function boot()
     {
         parent::boot();

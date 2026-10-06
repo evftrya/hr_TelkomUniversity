@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class refJabatanFungsionalAkademik extends Model
+class RefJabatanFungsionalAkademik extends Model
 {
     /** @use HasFactory<\Database\Factories\RefJabatanFungsionalAkademikFactory> */
     use HasFactory;
@@ -18,11 +18,16 @@ class refJabatanFungsionalAkademik extends Model
 
     protected $fillable = [
         'nama_jabatan',
+        'kum',
+        'urut',
+        'kode',
     ];
 
     protected $casts = [
         'nama_jabatan' => 'string',
+        'kum' => 'integer',
         'id' => 'string',
+        'kode' => 'string',
     ];
 
 

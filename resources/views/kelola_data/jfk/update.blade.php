@@ -17,7 +17,7 @@
                 }
             }
 
-            
+
         </style>
     @endsection --}}
 
@@ -27,7 +27,7 @@
             <div class="flex w-full flex-col gap-[2.9373700618743896px] grow">
                 <div class="flex items-center gap-[5.874740123748779px] self-stretch">
                     <span class="font-medium text-2xl leading-[20.56159019470215px] text-[#101828]">
-                        Tambah JFK Baru
+                        Ubah Data JFK
                     </span>
                 </div>
             </div>
@@ -63,6 +63,8 @@
                         @endforelse
                     </x-islc>
                     <x-itxt lbl="TMT Mulai" type="date" plc="dd/mm/yyyy" nm='tmt_mulai' val="{{ old('tmt_mulai')??date('Y-m-d', strtotime($jfk_data->tmt_mulai)) }}"></x-itxt>
+                    <x-itxt lbl="Selesai Pada Tanggal (TMT Selesai)" type="date" plc="dd/mm/yyyy" nm='tmt_selesai' val="{{ old('tmt_selesai')??date('Y-m-d', strtotime($jfk_data->tmt_selesai)) }}"></x-itxt>
+
 
                     <div class="flex flex-col gap-4 justify-end">
 
@@ -85,15 +87,21 @@
 
                             <!-- Section SK Baru -->
                             <div class="section-sk-baru space-y-4">
-                                <x-itxt lbl="SK LLKDIKTI" type="file" plc="Pilih Dokumen SK" nm='file_sk_ypt'
+                                <x-itxt lbl="SK YPT" type="file" plc="Pilih Dokumen SK" nm='file_sk_ypt'
                                     :req=false></x-itxt>
                                 <x-itxt lbl="Nomor SK" plc="Nomor SK" nm='no_sk_ypt' max="50" :req=false></x-itxt>
+                                <x-itxt lbl="Keterangan Singkat SK" plc="Berisi tentang pemetaan pegawai x" nm='keterangan' max="200" :req=false></x-itxt>
+                                <x-islc lbl="Tipe Dokumen" nm='tipe_dokumen' class="flex-1" :req=false>
+                                    <option value="" disabled selected>-- Pilih TIPE --</option>
+                                    <option value="SK"> SK </option>
+                                    <option value="AMANDEMEN"> AMANDEMEN </option>
+                                </x-islc>
                             </div>
 
                             <!-- Section SK Existing -->
                             <div class="section-sk-existing hidden space-y-3">
                                 <div class="flex flex-row gap-3 items-end">
-                                    <x-islc lbl="Pilih SK LLKDIKTI" nm='sk_pengakuan_ypt_id' class="flex-1" :req=false>
+                                    <x-islc lbl="Pilih SK YPT" nm='sk_pengakuan_ypt_id' class="flex-1" :req=false>
                                         <option value="" disabled selected>-- Pilih SK YPT --</option>
                                         @foreach ($sk_ypts as $row)
                                             <option value="{{ $row->id }}" {{ old('sk_pengakuan_ypt_id', $jfk_data->sk_pengakuan_ypt_id) == $row->id ? 'selected' :  '' }}>{{ $row->no_sk }}</option>

@@ -18,8 +18,9 @@ class Prodi extends Model
 
     protected $fillable = [
         'fakultas_id',
-        'nama_prodi',
-        'kode'
+        'prodi_id'
+        // 'nama_prodi',
+        // 'kode'
     ];
 
     protected $casts = [
@@ -32,18 +33,27 @@ class Prodi extends Model
     // Relationships
     public function fakultas()
     {
-        return $this->belongsTo(work_position::class,'fakultas_id', 'id');
+        return $this->belongsTo(Work_Position::class,'fakultas_id', 'id');
     }
 
     public function data_prodi()
     {
-        return $this->belongsTo(work_position::class,'prodi_id', 'id');
+        return $this->belongsTo(Work_Position::class,'prodi_id', 'id');
+    }
+
+    public function formasi()
+    {
+        return $this->belongsTo(Formation::class,'prodi_id', 'work_position_id');
     }
 
     public function dosen()
     {
-        return $this->hasMany(Dosen::class);
+        return $this->hasMany(Pengawakan::class);
     }
+
+
+
+
 
     protected static function boot()
     {

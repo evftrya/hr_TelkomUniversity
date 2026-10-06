@@ -20,6 +20,7 @@ class RefPangkatGolonganSeeder extends Seeder
         //     ['pangkat' => 'Guru Besar (Profesor)', 'golongan' => 'IV/c'],
         // ];
 
+<<<<<<< HEAD
         // $data = [
         //     ['pangkat' => 'Pembina Tk. I', 'golongan' => 'IV/b'],
         //     ['pangkat' => 'Pembina Utama Muda', 'golongan' => 'IV/c'],
@@ -27,6 +28,15 @@ class RefPangkatGolonganSeeder extends Seeder
         //     ['pangkat' => 'Penata Muda Tk. I', 'golongan' => 'III/b'],
         //     ['pangkat' => 'Penata Tk. I', 'golongan' => 'IV/c'],
         // ];
+=======
+        $data = [
+            ['pangkat' => 'Penata', 'golongan' => 'III/c','urut' => '1'],
+            ['pangkat' => 'Penata Muda Tk. I', 'golongan' => 'III/b','urut' => '2'],
+            ['pangkat' => 'Penata Tk. I', 'golongan' => 'IV/c','urut' => '3'],
+            ['pangkat' => 'Pembina Tk. I', 'golongan' => 'IV/b','urut' => '4'],
+            ['pangkat' => 'Pembina Utama Muda', 'golongan' => 'IV/c','urut' => '5'],
+        ];
+>>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
         // foreach ($data as $item) {
         //     RefPangkatGolongan::create($item);

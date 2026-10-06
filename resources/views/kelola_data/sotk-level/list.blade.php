@@ -6,9 +6,9 @@
     {{-- <script src="https://cdn.tailwindcss.com"></script> --}}
 
     <!-- OrgChart.js -->
-    <script src="https://balkan.app/js/OrgChart.js"></script>
+    <script src="https://balkan.app/js/OrgChart.js" defer></script>
     <style>
-        
+
 
         .max-w-100 {
             max-width: 100% !important;
@@ -30,7 +30,7 @@
         }
     </style>
 
-    
+
 @endsection
 @section('page-name')
     <!-- Overlay Loading -->
@@ -91,13 +91,14 @@
     </x-modal-view>
 
 
-    <div class="flex flex-col xl:flex-row gap-2">
+    <div class="flex flex-col xl:flex-row gap-2 h-fit">
         <div class="">
             <x-tb id="LevelTable">
                 <x-slot:table_header>
                     <x-tb-td nama="nama_level">Nama Level</x-tb-td>
                     <x-tb-td nama="singkatan">Singkatan</x-tb-td>
                     <x-tb-td nama="atasan">Atasan</x-tb-td>
+                    <x-tb-td sorting="true" nama="urut">Urut</x-tb-td>
                     <x-tb-td>Action</x-tb-td>
                 </x-slot:table_header>
 
@@ -108,8 +109,9 @@
 
                         <x-tb-cl id="{{ $level->id }}" idTargetModal="level-update">
                             <x-tb-cl-fill id="nama-level">{{ $level['nama_level'] }}</x-tb-cl-fill>
-                            <x-tb-cl-fill id="singkatan">{{ $level['singkatan_level'] }}</x-tb-cl-fill>
+                            <x-tb-cl-fill id="singkatan" clsText="text-center">{{ $level['singkatan_level'] }}</x-tb-cl-fill>
                             <x-tb-cl-fill id="atasan">{{ $level['atasan']['nama_level']??'-'}}</x-tb-cl-fill>
+                            <x-tb-cl-fill id="urut" clsText="text-center">{{ $level['urut']??'-'}}</x-tb-cl-fill>
                             <x-tb-cl-fill>
                                 <div class="flex items-center justify-center gap-3">
                                     <a href="{{ route('manage.level.update', ['idLevel' => $level->id]) }}"
@@ -127,7 +129,7 @@
         </div>
         {{-- <div class="self-stretch flex border-l-2 border-gray-500 mx-6" style="border: 0.3px solid !immportant;"></div> --}}
 
-        <div id="chart-container" class="flex-grow flex flex-col justify-center items-center">
+        <div id="chart-container" class="flex-grow hidden flex flex-col justify-center items-center">
             <div class="w-full flex md:hidden mt-3 mb-2">
                 <h1 class="text-2xl text-start font-medium">Preview Struktur</h1>
             </div>
@@ -143,7 +145,7 @@
 
     </div>
 
-    
+
 
     <script>
         // document.addEventListener('DOMContentLoaded', function() {

@@ -30,3 +30,7 @@
     </style>
     @include('kelola_data.sidebar')
 @endsection
+
+@push('script-add')
+    @stack('script-under-base')
+@endpush

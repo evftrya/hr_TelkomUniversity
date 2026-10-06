@@ -1,56 +1,123 @@
 @php
-    $active_sidebar = 'Sertifikasi Dosen';
+    $active_sidebar = 'Tambah Sertifikasi';
 @endphp
 
 @extends('kelola_data.base')
 
 @section('header-base')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
-        .max-w-100 {
-            max-width: 100% !important;
+        .max-w-100 { max-width: 100% !important; }
+
+        /* Typography Scaling */
+        label, .text-sm, input, select, textarea, button, .ts-control {
+            font-size: 1rem !important;
+        }
+
+        /* Container Grid Responsive */
+        #form-grid-container {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 1024px) {
+            #form-grid-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Input Focus Style */
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0070ff;
+            ring: 2px;
+            ring-color: rgba(0, 112, 255, 0.2);
         }
     </style>
 @endsection
 
 @section('page-name')
-    <div
-        class="flex flex-col md:flex-row items-center gap-[11.749480247497559px] self-stretch px-1 pt-[14.686850547790527px] pb-[13.952507972717285px]">
-        <div class="flex w-full flex-col gap-[2.9373700618743896px] grow">
-            <div class="flex items-center gap-[5.874740123748779px] self-stretch">
-                <span class="font-medium text-2xl leading-[20.56159019470215px] text-[#101828]">
-                    Tambah Sertifikasi Dosen
-                </span>
-            </div>
-        </div>
+    <div class="flex flex-col md:flex-row items-center gap-4 px-1 pt-4 pb-4 text-[#101828]">
+        <span class="font-bold text-2xl">Tambah Data Sertifikasi</span>
     </div>
 @endsection
 
 @section('content-base')
-    <x-form route="{{ route('manage.sertifikasi-dosen.store') }}" cancelRoute="{{ route('manage.sertifikasi-dosen.list') }}"
-        id="sertifikasi-input">
-        <div class="flex flex-col gap-8 w-full max-w-100 mx-auto rounded-md border p-3">
-            <h2 class="text-lg font-semibold text-black text-center">Data Sertifikasi Dosen</h2>
+    <div class="flex flex-col gap-6 w-full max-w-100 mb-10">
 
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="flex flex-col gap-4">
-                    <x-islc lbl="Dosen" nm="dosen_id" required>
-                        <option value="">Pilih Dosen</option>
-                        @foreach ($dosens as $dosen)
-                            <option value="{{ $dosen->id }}">
-                                {{ $dosen->pegawai->nama_lengkap ?? '-' }} ({{ $dosen->nidn }})
-                            </option>
-                        @endforeach
-                    </x-islc>
+        <x-form route="{{ route('manage.sertifikasi-dosen.store') }}" id="form-sertifikasi" enctype="multipart/form-data">
 
-                    <x-itxt lbl="Nomor Registrasi" plc="1234567890" nm="nomor_registrasi" max="50"></x-itxt>
+            <div id="form-grid-container" class="rounded-xl border-2 p-4 md:p-8 bg-white shadow-sm">
+
+                {{-- KOLOM KIRI (DATA PERSONEL & FILE) --}}
+                <div class="flex flex-col gap-6">
+
+                    {{-- Section Dosen --}}
+
+                    <div class="p-4 @if(request('dosen_id')) hidden @endif bg-blue-50/50 rounded-xl border border-blue-100 space-y-4">
+                        <label class="font-bold text-gray-800 text-lg">Dosen Terlibat</label>
+                        <div class="bg-white p-1 rounded-lg border shadow-sm">
+                            <select name="dosen_id" class="w-full border-none rounded-lg p-2 focus:ring-0" required>
+                                @if(isset(session('account')['role']['is_admin']) || isset(session('account')['role']['is_sdm']))
+                                    <option value="" disabled {{ old('dosen_id') == '' ? 'selected' : '' }}>-- Pilih Dosen --</option>
+                                @endif
+
+                                @foreach ($all_pegawai as $pegawai)
+                                    <option value="{{ $pegawai->id }}" {{ old('dosen_id', request('dosen_id')) == $pegawai->id ? 'selected' : '' }}>
+                                        {{ $pegawai->pegawai_aktif->nama_lengkap }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    {{-- Section Lampiran --}}
+                    <div class="p-4 md:p-6 bg-gray-50 rounded-xl border-2 border-gray-200 flex flex-col gap-4 shadow-inner">
+                        <label class="font-bold text-gray-800 text-lg">Lampiran Sertifikat</label>
+                        <div class="bg-white p-4 rounded-xl border border-gray-300">
+                            <x-itxt lbl="Unggah PDF Sertifikat" :req="true" type="file" nm="file_sertifikat"></x-itxt>
+                            <p class="text-[11px] text-gray-500 mt-2 italic">*Pastikan format file berupa PDF (Maks. 2MB)</p>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="flex flex-col gap-4">
-                    <x-itxt lbl="No SK" plc="SK/001/2024" nm="no_sk" max="100"></x-itxt>
+                {{-- KOLOM KANAN (DETAIL SERTIFIKASI) --}}
+                <div class="flex flex-col gap-6">
+                    <div class="flex flex-col gap-4">
+                        <x-itxt lbl="Nomor Registrasi" nm="nomor_registrasi" :req="true"></x-itxt>
+                        <x-itxt lbl="Judul Sertifikasi" nm="judul" :req="true"></x-itxt>
+                    </div>
 
-                    <x-itxt type="date" lbl="Tanggal SK" nm="tanggal_sk"></x-itxt>
+                    <div class="bg-gray-50 p-4 md:p-6 rounded-xl border-2 border-dashed border-gray-300 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <x-itxt lbl="Tgl Mulai Berlaku" :req="false" type="date" nm="tmt_mulai" ></x-itxt>
+                        <x-itxt lbl="Tgl Akhir Berlaku" :req="false" type="date" nm="tmt_akhir" ></x-itxt>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <x-itxt lbl="Tanggal Terbit Sertifikat" type="date" nm="tgl_sertifikasi" :req="true"></x-itxt>
+                    </div>
                 </div>
+
             </div>
-        </div>
-    </x-form>
+        </x-form>
+    </div>
 @endsection
+
+@push('script-under-base')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Script sederhana untuk validasi ukuran file sebelum upload (Opsional)
+            const fileInput = document.querySelector('input[type="file"]');
+            if(fileInput) {
+                fileInput.addEventListener('change', function() {
+                    if(this.files[0] && this.files[0].size > 2 * 1024 * 1024) {
+                        Swal.fire('Peringatan', 'Ukuran file terlalu besar! Maksimal 2MB.', 'warning');
+                        this.value = "";
+                    }
+                });
+            }
+        });
+    </script>
+@endpush

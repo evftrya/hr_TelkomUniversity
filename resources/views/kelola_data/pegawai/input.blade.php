@@ -52,9 +52,6 @@
 
                     <x-itxt lbl="Telepon" plc="081234567890" nm="telepon" max="13" :rules="['Harus dimulai dengan 0', 'berjumlah 10-13 digit']"></x-itxt>
 
-                    <x-itxt lbl="No Telepon Darurat" plc="081234567890" nm="emergency_contact_phone" max="13"
-                        :rules="['Harus dimulai dengan 0', 'berjumlah 10-13 digit']" :required="false"></x-itxt>
-
                     <x-itxt type="textarea" lbl="Alamat" plc="Jl. Telekomunikasi No. 1, Bandung" nm="alamat"
                         max="300" fill="flex-grow"></x-itxt>
                 </div>
@@ -71,8 +68,10 @@
                         max="150"></x-itxt>
 
                     <x-islc lbl="Jenis Kelamin" nm="jenis_kelamin">
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
+                        <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : null }}>Laki-laki
+                        </option>
+                        <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : null }}>Perempuan
+                        </option>
                     </x-islc>
 
                     <div class="flex flex-col xl:flex-row justify-between w-full gap-3">
@@ -94,11 +93,21 @@
                 @php
                     $selectedType = old('tipe_pegawai', request('type') ?? 'Dosen');
                 @endphp
-                <x-islc lbl="Tipe Pegawai" nm="tipe_pegawai" id="tipe_pegawai" required>
+                <x-islc lbl="Tipe Pegawai" nm="tipe_pegawai" onchange="changeTypePegawai(this)" id="tipe_pegawai" required>
                     <option value="" disabled>-- Pilih Tipe --</option>
-                    <option value="Dosen" {{ $selectedType === 'Dosen' ? 'selected' : '' }}>Dosen</option>
-                    <option value="TPA" {{ $selectedType === 'Tpa' ? 'selected' : '' }}>TPA</option>
+                    <option value="Dosen" {{ $selectedType === 'Dosen' ? 'selected' : '' }}>
+                        Dosen</option>
+                    <option value="TPA" {{ $selectedType === 'Tpa' ? 'selected' : '' }}>TPA
+                    </option>
                 </x-islc>
+
+
+                <x-itxt lbl="Nomor Unik Pendidik dan Tenaga Kependidikan (NUPTK)" plc="86546854655" fill="data-dosen"
+                    id="nuptk" nm="nuptk" max="30" :req=true></x-itxt>
+                <x-itxt lbl="Nomor Induk Dosen Nasional (NIDN)" plc="86546854655" nm="nidn" max="30"
+                    fill="data-dosen" id="nidn" :req=true></x-itxt>
+
+
 
                 <x-islc lbl="Status Kepegawaian" nm="status_kepegawaian">
                     {{-- {{ dd($status_pegawai_options) }} --}}
@@ -123,66 +132,106 @@
                 <button type="button" id="add-contact" class="px-3 py-1 border rounded text-sm">+ Tambah</button>
             </div>
 
-
             <div id="contacts-container" class=""></div>
         </div>
     </x-form>
 @endsection
 
-@section('script-base')
+@push('script-under-base')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const container = document.getElementById('contacts-container');
             const addBtn = document.getElementById('add-contact');
             let index = 0;
 
-            function contactTemplate(i) {
+            // Ambil data lama dari Laravel (old value)
+            // Kita konversi ke JSON. Jika kosong, berikan array kosong.
+            const oldContacts = @json(old('emergency_contacts', []));
+
+            function contactTemplate(i, data = {}) {
+                // Helper untuk mengisi value jika ada data old
+                const val = (key) => data[key] ? data[key] : '';
+                const isSelected = (valCheck, current) => valCheck === current ? 'selected' : '';
+
                 return `
-                        <div class="rounded-md border p-3 mt-4 space-y-4" data-index="${i}">
-                            <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium">Kontak #${i + 1}</span>
-                            <button type="button" class="text-red-600 text-xs remove-contact">Hapus</button>
-                            </div>
+                <div class="rounded-md border p-3 mt-4 space-y-4" data-index="${i}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium">Kontak #${i + 1}</span>
+                        <button type="button" class="text-red-600 text-xs remove-contact">Hapus</button>
+                    </div>
 
-                            <div class="grid md:grid-cols-2 gap-4">
-                            <label>
-                                <span>Nama Lengkap</span>
-                                <input type="text" name="emergency_contacts[${i}][nama_lengkap]" placeholder="Jane Doe" maxlength="100" class="border bg-gray-100 p-2 rounded w-full">
-                            </label>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <label>
+                            <span>Nama Lengkap</span>
+                            <input type="text" name="emergency_contacts[${i}][nama_lengkap]"
+                                value="${val('nama_lengkap')}" placeholder="Jane Doe" maxlength="100"
+                                class="border bg-gray-100 p-2 rounded w-full">
+                        </label>
 
-                            <label>
-                                <span>Status Hubungan</span>
-                                <select name="emergency_contacts[${i}][status_hubungan]" class="border bg-gray-100 p-2 rounded w-full">
+                        <label>
+                            <span>Status Hubungan</span>
+                            <select name="emergency_contacts[${i}][status_hubungan]" class="border bg-gray-100 p-2 rounded w-full">
                                 <option value="">-- Pilih --</option>
-                                <option value="Orang Tua">Orang Tua</option>
-                                <option value="Suami/Istri">Suami/Istri</option>
-                                <option value="Saudara">Saudara</option>
-                                <option value="Teman">Teman</option>
-                                <option value="Lainnya">Lainnya</option>
-                                </select>
-                            </label>
+                                <option value="Orang Tua" ${isSelected('Orang Tua', val('status_hubungan'))}>Orang Tua</option>
+                                <option value="Suami/Istri" ${isSelected('Suami/Istri', val('status_hubungan'))}>Suami/Istri</option>
+                                <option value="Saudara" ${isSelected('Saudara', val('status_hubungan'))}>Saudara</option>
+                                <option value="Teman" ${isSelected('Teman', val('status_hubungan'))}>Teman</option>
+                                <option value="Lainnya" ${isSelected('Lainnya', val('status_hubungan'))}>Lainnya</option>
+                            </select>
+                        </label>
 
-                            <label>
-                                <span>Telepon</span>
-                                <input type="text" name="emergency_contacts[${i}][telepon]" placeholder="081234567890" maxlength="13" class="border bg-gray-100 p-2 rounded w-full">
-                            </label>
+                        <label>
+                            <span>Telepon</span>
+                            <input type="text" name="emergency_contacts[${i}][telepon]"
+                                value="${val('telepon')}" placeholder="081234567890" maxlength="13"
+                                class="border bg-gray-100 p-2 rounded w-full">
+                        </label>
 
-                            <label>
-                                <span>Email</span>
-                                <input type="email" name="emergency_contacts[${i}][email]" placeholder="jane.doe@gmail.com" maxlength="150" class="border bg-gray-100 p-2 rounded w-full">
-                            </label>
+                        <label>
+                            <span>Email</span>
+                            <input type="email" name="emergency_contacts[${i}][email]"
+                                value="${val('email')}" placeholder="jane.doe@gmail.com" maxlength="150"
+                                class="border bg-gray-100 p-2 rounded w-full">
+                        </label>
 
-                            <label class="md:col-span-2">
-                                <span>Alamat</span>
-                                <textarea name="emergency_contacts[${i}][alamat]" placeholder="Jl. Telekomunikasi No. 1, Bandung" maxlength="300" class="border bg-gray-100 p-2 rounded w-full"></textarea>
-                            </label>
-                            </div>
-                        </div>
-                `;
+                        <label class="md:col-span-2">
+                            <span>Alamat</span>
+                            <textarea name="emergency_contacts[${i}][alamat]" placeholder="Jl. Telekomunikasi No. 1, Bandung"
+                                maxlength="300" class="border bg-gray-100 p-2 rounded w-full">${val('alamat')}</textarea>
+                        </label>
+                    </div>
+                </div>
+            `;
             }
 
-            function addContact() {
-                container.insertAdjacentHTML('beforeend', contactTemplate(index));
+            window.changeTypePegawai = function(elemen) {
+                if (elemen.value === "Dosen") {
+                    window.show_data_dosen();
+                } else {
+                    window.hide_data_dosen();
+                }
+            };
+
+            window.hide_data_dosen = function() {
+                console.log(document.querySelectorAll('.data-dosen'));
+
+                document.querySelectorAll('.data-dosen').forEach(e => {
+                    e.style.display = "none";
+                    console.log("hide");
+                });
+            };
+
+            window.show_data_dosen = function() {
+                console.log(document.querySelectorAll('.data-dosen'));
+
+                document.querySelectorAll('.data-dosen').forEach(e => {
+                    e.style.display = "";
+                    console.log("show");
+                });
+            };
+
+            function addContact(data = {}) {
+                container.insertAdjacentHTML('beforeend', contactTemplate(index, data));
                 index++;
                 updateRemoveButtons();
             }
@@ -204,16 +253,23 @@
                     block.setAttribute('data-index', i);
                     block.querySelector('span.text-sm').textContent = `Kontak #${i + 1}`;
                     block.querySelectorAll('input, select, textarea').forEach(input => {
-                        input.name = input.name.replace(/\[\d+\]/, `[${i}]`);
+                        input.name = input.name.replace(/emergency_contacts\[\d+\]/,
+                            `emergency_contacts[${i}]`);
                     });
                 });
                 index = blocks.length;
             }
 
-            addBtn.addEventListener('click', addContact);
+            addBtn.addEventListener('click', () => addContact());
 
-            // default satu kontak
-            addContact();
+            // LOGIKA OLD VALUE:
+            if (oldContacts.length > 0) {
+                // Jika ada data lama, generate berdasarkan data tersebut
+                oldContacts.forEach(data => addContact(data));
+            } else {
+                // Jika tidak ada data lama (akses pertama kali), buat 1 input kosong
+                addContact();
+            }
         });
     </script>
     <script>
@@ -229,8 +285,6 @@
                 return;
             }
 
-
-
             function setSectionRequired(sectionEl, isRequired) {
                 if (!sectionEl) return;
                 const fields = sectionEl.querySelectorAll('input:not([type="hidden"]), select, textarea');
@@ -245,43 +299,39 @@
                 });
             }
 
-            function showHideByType(type) {
-                if (type === 'Dosen') {
-                    dataDosen.classList.remove('hidden');
-                    dataTPA.classList.add('hidden');
-                    setSectionRequired(dataDosen, true);
-                    setSectionRequired(dataTPA, false);
-                } else if (type === 'TPA') {
-                    dataTPA.classList.remove('hidden');
-                    dataDosen.classList.add('hidden');
-                    setSectionRequired(dataTPA, true);
-                    setSectionRequired(dataDosen, false);
-                } else {
-                    dataTPA.classList.add('hidden');
-                    dataDosen.classList.add('hidden');
-                    setSectionRequired(dataTPA, false);
-                    setSectionRequired(dataDosen, false);
-                }
-            }
+            // function showHideByType(type) {
+            //     if (type === 'Dosen') {
+            //         dataDosen.classList.remove('hidden');
+            //         dataTPA.classList.add('hidden');
+            //         setSectionRequired(dataDosen, true);
+            //         setSectionRequired(dataTPA, false);
+            //     } else if (type === 'TPA') {
+            //         dataTPA.classList.remove('hidden');
+            //         dataDosen.classList.add('hidden');
+            //         setSectionRequired(dataTPA, true);
+            //         setSectionRequired(dataDosen, false);
+            //     } else {
+            //         dataTPA.classList.add('hidden');
+            //         dataDosen.classList.add('hidden');
+            //         setSectionRequired(dataTPA, false);
+            //         setSectionRequired(dataDosen, false);
+            //     }
+            // }
 
-            // ⬇️ FILTER TANPA MENGUBAH VALUE TERPILIH
             function filterStatusOptions(type) {
                 statusOptions.forEach(({
                     el,
                     classes
                 }) => {
-                    // Biarkan placeholder (yang disabled) tetap terlihat
                     const isPlaceholder = el.disabled && el.value === '';
                     if (isPlaceholder) {
                         el.hidden = false;
                         return;
                     }
 
-                    // Tampilkan hanya opsi yang mengandung kelas tipe (Dosen/TPA)
                     const classList = (classes || '').split(/\s+/);
                     el.hidden = !classList.includes(type);
                 });
-                // Penting: TIDAK mengubah statusKepegawaian.value di sini
             }
 
             function handleTypeChange() {
@@ -296,6 +346,7 @@
             // Re-filter saat tipe pegawai berubah
             tipePegawai.addEventListener('change', handleTypeChange);
         });
+
         document.querySelectorAll(".tom-select").forEach(function(el) {
             if (!el.tomselect) {
                 new TomSelect(el);
@@ -307,11 +358,10 @@
             Swal.fire({
                 icon: 'error',
                 title: 'Waduh!',
-                // Cara yang benar
                 html: "{!! session('error') ?? 'Ada Masalah!' !!}",
                 confirmButtonText: 'Oke, Saya Cek Lagi',
                 confirmButtonColor: '#d33',
             });
         </script>
     @endif
-@endsection
+@endpush

@@ -15,11 +15,13 @@ class SK extends Model
         // 'users_id',
         'no_sk',
         'tmt_mulai',
+        'tmt_selesai',
         'file_sk',
         'tipe_sk',
-        'keterangan'
+        'keterangan',
+        'tipe_dokumen'
     ];
-    
+
     public $incrementing = false;
 
     protected $keyType = 'string';
@@ -33,21 +35,25 @@ class SK extends Model
     {
         return \Database\Factories\SKFactory::new();
     }
-    
+
     public static function Sk_Dikti()
     {
-        return self::where('tipe_sk', 'LLDIKTI')->get();
+        return self::where(function ($query) {
+            $query->where('tipe_sk', 'LLDIKTI')
+                ->orWhere('tipe_dokumen', 'AMANDEMEN');
+        })
+            ->orderBy('no_sk', 'asc')
+            ->get();
     }
-    
-
-    // public static function user_data()
-    // {
-    //     return self::where('users_id', 'id')->get();
-    // }
 
     public static function Sk_Ypt()
     {
-        return self::where('tipe_sk', 'Pengakuan YPT')->get();
+        return self::where(function ($query) {
+            $query->where('tipe_sk', 'Pengakuan YPT')
+                ->orWhere('tipe_dokumen', 'AMANDEMEN');
+        })
+            ->orderBy('no_sk', 'asc')
+            ->get();
     }
 
     protected static function boot()

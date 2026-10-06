@@ -23,7 +23,7 @@
 @endsection
 
 @section('content-base')
-    <div class="max-w-2xl mx-auto">
+    <div class="max-w-2xl mx-auto items-start">
         <div class="bg-white rounded-lg shadow-md p-6">
             <form method="POST" action="{{ route('manage.prodi.update', $prodi->id) }}">
                 @csrf
@@ -66,7 +66,7 @@
                         <option value="">-- Pilih Fakultas --</option>
                         @foreach ($fakultas as $f)
                             <option value="{{ $f->id }}"
-                                {{ old('fakultas_id', $prodi->parent_id) == $f->id ? 'selected' : '' }}>
+                                {{ old('fakultas_id', $prodi->fakultas_id) == $f->id ? 'selected' : '' }}>
                                 {{ $f->position_name }}
                             </option>
                         @endforeach

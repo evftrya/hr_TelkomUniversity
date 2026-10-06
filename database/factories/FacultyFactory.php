@@ -17,9 +17,10 @@ class FacultyFactory extends Factory
     public function definition(): array
     {
         return [
-            'nama_fakultas'=>null,
-            'fakultas_id' => null,
-            'kode' => $this->faker->unique()->bothify('F-###??'),
+            'position_name'=>null,
+            'type_work_position' => 'Fakultas',
+            'kode' => null,
+            'type_pekerja' => 'Dosen',
         ];
     }
 }

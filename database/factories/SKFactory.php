@@ -18,16 +18,56 @@ class SKFactory extends Factory
      */
     public function definition(): array
     {
-        $tipe = $this->faker->randomElement(['LLDIKTI', 'Pengakuan YPT']);
-        $kode = $tipe == 'LLDIKTI' ? 'LLD' : 'YPT';
+
+
+
+        // $tipe = $this->faker->randomElement(['LLDIKTI', 'Pengakuan YPT']);
+        // $kode = $tipe == 'LLDIKTI' ? 'LLD' : 'YPT';
         return [
-            'no_sk' => $this->faker->numerify('SK-###/'.$kode),
+            'tipe_dokumen' => $this->faker->randomElement(['SK', 'AMANDEMEN']),
+            'tipe_sk' => $this->faker->randomElement(['LLDIKTI', 'Pengakuan YPT', '-']),
+            'no_sk' => function (array $attributes) {
+                $kode = $attributes['tipe_sk'] == 'LLDIKTI' ? 'LLD' : 'YPT';
+                return fake()->numerify('SK-###/' . $kode);
+            },
             'tmt_mulai' => $this->faker->optional()->date(),
-            'file_sk' => 'Pemetaan_sk.pdf',
+            'file_sk' => 'SK/Pemetaan/Pemetaan_LLDIKTI_SIMDK-Struktur-1776540508226.png',
             'keterangan' => 'keterangan',
-            'tipe_sk' => $tipe,
             'created_at' => now(),
             'updated_at' => now(),
         ];
+    }
+
+    public function AMANDEMEN()
+    {
+        return $this->state(function () {
+            return [
+                'tipe_dokumen' => 'AMANDEMEN',
+                'no_sk' => fake()->numerify('AMANDEMEN-####'),
+                'tipe_sk' => '-',
+            ];
+        });
+    }
+
+    public function lldikti()
+    {
+        return $this->state(function () {
+            return [
+                'tipe_dokumen' => 'SK',
+                'no_sk' => fake()->numerify('SK-####/LLKDIKTI'),
+                'tipe_sk' => 'LLDIKTI',
+            ];
+        });
+    }
+
+    public function ypt()
+    {
+        return $this->state(function () {
+            return [
+                'tipe_dokumen' => 'SK',
+                'no_sk' => fake()->numerify('SK-####/YPT'),
+                'tipe_sk' => 'Pengakuan YPT',
+            ];
+        });
     }
 }

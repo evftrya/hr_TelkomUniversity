@@ -19,16 +19,16 @@
     <body class="font-sans antialiased bg-gray-100">
         <div class="min-h-screen">
             <!-- Navigation -->
-            <nav class="bg-white shadow-sm border-b border-gray-200">
+            <nav class="bg-white shadow-sm z-50 border-b border-gray-200">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex justify-between h-16">
                         <div class="flex">
                             <!-- Logo -->
-                            <div class="shrink-0 flex items-center">
+                            {{-- <div class="shrink-0 flex items-center">
                                 <a href="{{ route('admin.dashboard') }}" class="text-xl font-bold text-gray-800">
                                     Admin Panel
                                 </a>
-                            </div>
+                            </div> --}}
 
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">

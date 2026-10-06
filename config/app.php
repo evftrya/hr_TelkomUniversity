@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // 'timezone' => 'UTC',
+    'timezone' => 'Asia/Jakarta',
+    'testing_mode' => env('TESTING_MODE', false),
 
     /*
     |--------------------------------------------------------------------------

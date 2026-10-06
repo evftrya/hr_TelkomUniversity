@@ -5,20 +5,98 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\TargetKinerjaHarian;
 use App\Models\TargetKinerja;
+use App\Models\PelaporanPekerjaan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 
 class TargetKinerjaHarianController extends Controller
 {
     public function index(Request $request)
     {
-        $items = TargetKinerjaHarian::with('targetKinerja')->orderBy('id', 'desc')->get();
-        return view('kelola_data.target_kinerja_harian.list', compact('items'));
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $isAdmin = $user->is_admin;
+        $role = $user->role ?? 'pegawai';
+
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+
+        // Top 5 Leaderboard (Bulan Berjalan)
+        $leaderboard = PelaporanPekerjaan::where('status', 'approved')
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->select('user_id', DB::raw('SUM(approved_waktu_minutes) as total_minutes'))
+            ->groupBy('user_id')
+            ->orderByDesc('total_minutes')
+            ->limit(5)
+            ->with('pelapor:id,nama_lengkap')
+            ->get();
+
+        $query = TargetKinerjaHarian::with('targetKinerja');
+
+        if (!$isAdmin) {
+            if ($role === 'pegawai') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('users.id', $user->id);
+                });
+            } elseif ($role === 'atasan') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('unit_id', $user->unit_id);
+                });
+            }
+        }
+
+        $items = $query->orderBy('id', 'desc')->paginate(15);
+        return view('kinerja_pegawai.target_kinerja_harian.list', compact('items', 'leaderboard', 'role', 'isAdmin'));
     }
 
     public function create(Request $request)
     {
-        $targets = TargetKinerja::where('is_active', 1)->orderBy('nama')->get();
-        return view('kelola_data.target_kinerja_harian.input', compact('targets'));
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $isAdmin = $user->is_admin;
+        $role = $user->role ?? 'pegawai';
+
+        $query = TargetKinerja::where('is_active', 1)->orderBy('nama_kpi');
+
+        if (!$isAdmin) {
+            if ($role === 'pegawai') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('users.id', $user->id);
+                });
+            } elseif ($role === 'atasan') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('unit_id', $user->unit_id);
+                });
+            }
+        }
+
+        $targets = $query->get();
+        return view('kinerja_pegawai.target_kinerja_harian.input', compact('targets'));
+    }
+
+    public function edit($id)
+    {
+        $harian = TargetKinerjaHarian::findOrFail($id);
+        
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $isAdmin = $user->is_admin;
+        $role = $user->role ?? 'pegawai';
+
+        $query = TargetKinerja::where('is_active', 1)->orderBy('nama_kpi');
+
+        if (!$isAdmin) {
+            if ($role === 'pegawai') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('users.id', $user->id);
+                });
+            } elseif ($role === 'atasan') {
+                $query->whereHas('pegawai', function ($q) use ($user) {
+                    $q->where('unit_id', $user->unit_id);
+                });
+            }
+        }
+
+        $targets = $query->get();
+        return view('kinerja_pegawai.target_kinerja_harian.edit', compact('harian', 'targets'));
     }
 
     public function store(Request $request)
@@ -38,15 +116,67 @@ class TargetKinerjaHarianController extends Controller
 
         $data['is_active'] = $request->has('is_active') ? 1 : 0;
 
-        TargetKinerjaHarian::create($data);
+        $harian = TargetKinerjaHarian::create($data);
+
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if (!$user->is_admin && ($user->role ?? 'pegawai') === 'pegawai') {
+            $harian->pegawai()->attach($user->id, [
+                'tanggal_mulai' => $data['start'] ?? now(),
+                'tanggal_selesai' => $data['end'] ?? now(),
+                'status' => 'pending'
+            ]);
+        }
 
         return Redirect::route('manage.target-kinerja.harian.list')->with('success', 'Target harian berhasil dibuat');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $harian = TargetKinerjaHarian::findOrFail($id);
+
+        $data = $request->validate([
+            'pekerjaan' => 'required|string',
+            'kontrak_type' => 'nullable|in:institusi,unit,pribadi',
+            'target_kinerja_id' => 'nullable|exists:target_kinerja,id',
+            'result' => 'nullable|string',
+            'jumlah' => 'nullable|integer',
+            'waktu_minutes' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
+            'bobot' => 'nullable|integer',
+            'start' => 'nullable|date',
+            'end' => 'nullable|date|after_or_equal:start',
+            'user_id' => 'nullable|exists:users,id',
+            'induk_kpi_ids' => 'nullable|array',
+            'induk_kpi_ids.*' => 'exists:target_kinerja,id',
+        ]);
+
+        $data['is_active'] = $request->has('is_active') ? 1 : 0;
+
+        $harian->update($data);
+
+        // Sync Pivot Table
+        if (isset($data['induk_kpi_ids'])) {
+            $harian->indukKpi()->sync($data['induk_kpi_ids']);
+        }
+
+        return Redirect::route('manage.target-kinerja.harian.list')->with('success', 'Target harian berhasil diperbarui');
     }
 
     public function show($id)
     {
         $item = TargetKinerjaHarian::with('targetKinerja')->findOrFail($id);
-        return view('kelola_data.target_kinerja_harian.view', compact('item'));
+
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $isAdmin = $user->is_admin;
+        $role = $user->role ?? 'pegawai';
+
+        if (!$isAdmin && $role === 'pegawai') {
+            if (!$item->pegawai()->where('users.id', $user->id)->exists()) {
+                abort(403, 'Anda tidak memiliki akses ke target harian ini.');
+            }
+        }
+
+        return view('kinerja_pegawai.target_kinerja_harian.view', compact('item'));
     }
 
     // Assignment related to daily target
@@ -56,7 +186,7 @@ class TargetKinerjaHarianController extends Controller
         $pegawai = \App\Models\User::orderBy('nama_lengkap')->get();
         $assignedPegawai = $harian->pegawai;
 
-        return view('kelola_data.target_kinerja_harian.assign', compact('harian', 'pegawai', 'assignedPegawai'));
+        return view('kinerja_pegawai.target_kinerja_harian.assign', compact('harian', 'pegawai', 'assignedPegawai'));
     }
 
     public function storeAssignment(Request $request, $id)
@@ -125,7 +255,17 @@ class TargetKinerjaHarianController extends Controller
 
     public function destroy($id)
     {
+        $user = \Illuminate\Support\Facades\Auth::user();
         $item = TargetKinerjaHarian::findOrFail($id);
+
+        if (!$user->is_admin && ($user->role ?? 'pegawai') === 'pegawai') {
+            // Only allow deleting if they are assigned to it
+            $isAssigned = $item->pegawai()->where('users.id', $user->id)->exists();
+            if (!$isAssigned) {
+                abort(403, 'Pegawai hanya dapat menghapus target kinerja yang ditugaskan/dibuat sendiri.');
+            }
+        }
+
         $item->delete();
 
         return Redirect::route('manage.target-kinerja.harian.list')->with('success', 'Target harian dihapus');

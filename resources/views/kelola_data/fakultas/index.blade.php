@@ -46,11 +46,20 @@
         </div>
     @endif
 
+    @if (session('error'))
+    {{-- {{ dd(session('error')) }} --}}
+        <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="flex flex-grow-0 flex-col gap-2 max-w-100">
         <x-tb id="fakultasTable">
             <x-slot:put_something>
-                <x-print-tb target_id="fakultasTable"></x-print-tb>
-                <x-export-csv-tb target_id="fakultasTable"></x-export-csv-tb>
+                <div class="flex items-center gap-2 h-full">
+                    <x-print-tb target_id="fakultasTable"></x-print-tb>
+                    <x-export-csv-tb target_id="fakultasTable"></x-export-csv-tb>
+                </div>
             </x-slot:put_something>
             <x-slot:table_header>
                 <x-tb-td nama="kode">Kode</x-tb-td>
@@ -63,16 +72,18 @@
                     <x-tb-cl id="{{ $f->id }}">
                         <x-tb-cl-fill>{{ $f->kode }}</x-tb-cl-fill>
                         <x-tb-cl-fill>{{ $f->position_name }}</x-tb-cl-fill>
-                        <x-tb-cl-fill>{{ $f->children_count ?? 0 }} Prodi</x-tb-cl-fill>
+                        <x-tb-cl-fill>{{ $f->prodi_count ?? 0 }} Prodi</x-tb-cl-fill>
                         <x-tb-cl-fill>
                             <div class="flex items-center justify-center gap-3">
-                                <!-- Edit Button -->
-                                <a href="{{ route('manage.fakultas.edit', $f->id) }}" data-bs-container="body"
-                                    data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover"
-                                    data-bs-content="Edit Fakultas"
-                                    class="flex items-center justify-center w-7 h-7 rounded-md border border-[#d0d5dd] bg-white hover:bg-[#f9fafb] transition duration-150 ease-in-out">
-                                    <i class="bi bi-pencil text-[#0070ff] text-[14px]"></i>
-                                </a>
+                                @if (session('account')['is_admin'] == 1)
+                                    <!-- Edit Button -->
+                                    <a href="{{ route('manage.fakultas.edit', $f->id) }}" data-bs-container="body"
+                                        data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover"
+                                        data-bs-content="Edit Fakultas"
+                                        class="flex items-center justify-center w-7 h-7 rounded-md border border-[#d0d5dd] bg-white hover:bg-[#f9fafb] transition duration-150 ease-in-out">
+                                        <i class="bi bi-pencil text-[#0070ff] text-[14px]"></i>
+                                    </a>
+                                @endif
 
                                 <!-- View Details Button -->
                                 <button type="button"
@@ -81,14 +92,24 @@
                                     View Details
                                 </button>
 
-                                <!-- Delete Button -->
-                                <button type="button"
-                                    onclick="openDeleteFakultasModal('{{ $f->id }}', '{{ addslashes($f->position_name) }}', '{{ route('manage.fakultas.destroy', $f->id) }}')"
-                                    data-bs-container="body" data-bs-toggle="popover" data-bs-placement="top"
-                                    data-bs-trigger="hover" data-bs-content="Hapus Fakultas"
-                                    class="flex items-center justify-center w-7 h-7 rounded-md border border-[#d0d5dd] bg-white hover:bg-red-50 transition duration-150 ease-in-out">
-                                    <i class="bi bi-trash text-red-600 text-[14px]"></i>
-                                </button>
+                                @php
+                                    $cek = isset($f->prodi_count) && $f->prodi_count>0
+                                @endphp
+                                <a @if($cek==true) href="{{ route('manage.prodi.index',['fakultas'=>$f->position_name]) }}" @endif
+                                    class="px-3 py-1.5 border @if($cek==false) opacity-50 @endif border-[#1C2762] text-[#1C2762] rounded-md text-xs font-medium hover:bg-[#1C2762] hover:text-white transition duration-200">
+                                    Daftar Prodi Terkait
+                                </a>
+
+                                {{-- @if (session('account')['is_admin'] == 1)
+                                    <!-- Delete Button -->
+                                    <button type="button"
+                                        onclick="openDeleteFakultasModal('{{ $f->id }}', '{{ addslashes($f->position_name) }}', '{{ route('manage.fakultas.destroy', $f->id) }}')"
+                                        data-bs-container="body" data-bs-toggle="popover" data-bs-placement="top"
+                                        data-bs-trigger="hover" data-bs-content="Hapus Fakultas"
+                                        class="flex items-center justify-center w-7 h-7 rounded-md border border-[#d0d5dd] bg-white hover:bg-red-50 transition duration-150 ease-in-out">
+                                        <i class="bi bi-trash text-red-600 text-[14px]"></i>
+                                    </button>
+                                @endif --}}
                             </div>
                         </x-tb-cl-fill>
                     </x-tb-cl>

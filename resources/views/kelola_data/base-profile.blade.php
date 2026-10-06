@@ -15,7 +15,11 @@
 
 @section('content-base')
     <div
+<<<<<<< HEAD
         class="sticky top-0 z-10 mb-4 -mx-4 border-b-2 border-gray-200/70 bg-white px-4 py-3 supports-[backdrop-filter]:bg-white/50  dark:border-gray-800 dark:bg-gray-950/60">
+=======
+        class="sticky top-0 z-40 mb-4 -mx-4 border-b-2 border-gray-200/70 bg-white px-4 py-3 supports-[backdrop-filter]:bg-white/50  dark:border-gray-800 dark:bg-gray-950/60">
+>>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
@@ -31,7 +35,7 @@
 
                 <div class="min-w-0">
                     <h1 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100 truncate">
-                        Profil {{ isset($user) ? $user['nama_lengkap'] : session('account')['nama_lengkap'] }}
+                        Profil {{ session('account')['id']==$user->id? 'anda' : 'pegawai' }} {{ isset($user) ? $user['nama_lengkap'] : session('account')['nama_lengkap'] }}
                     </h1>
 
                     <!-- ROLE BADGES -->
@@ -75,7 +79,7 @@
             </div>
 
             <!-- RIGHT SECTION (optional button) -->
-            {{-- 
+            {{--
         <div class="w-full md:w-auto flex justify-end">
             <a href="#"
                 class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-blue-600 to-blue-500 px-3.5 py-2 text-xs font-medium text-white shadow-sm hover:from-blue-500 hover:to-blue-400 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200">
@@ -93,7 +97,7 @@
 @endsection
 
 @section('script-base')
-    {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> --}}
+    {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script> --}}
     <script>
         let toastCount = 0;
 
@@ -129,6 +133,6 @@
             });
         }
     </script>
-    @include('kelola_data.pegawai.js.active-and-nonactive-pegawai')
     @include('kelola_data.pegawai.js.alert-success-from-controller')
+    @stack('script-under-base')
 @endsection

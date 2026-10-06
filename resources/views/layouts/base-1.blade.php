@@ -42,7 +42,11 @@
             background-color: #1C2762 !important;
             color: white !important;
         }
+<<<<<<< HEAD
         
+=======
+
+>>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         #sidebar a.active i {
             color: white !important;
         }
@@ -96,17 +100,20 @@
         <!-- Main Content -->
         <div class="flex-grow pattern-batik-kawung bg-white overflow-y-auto h-full" id="wrapper-table">
             <h1 class="text-2xl font-bold mb-4 px-4 pt-4" id="page-name">@yield('page-name')</h1>
-            <div class="px-4 pb-4">
-                @yield('content-base')
+            <div class="flex flex-col justify-between" style="min-height: 97.5vh;">
+                <div class="px-4 pb-4 items-stretch max-h-fit">
+                    @yield('content-base')
+                </div>
+                <x-footer></x-footer>
             </div>
         </div>
     </div>
 @endsection
 @section('script')
     @once
-        {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> --}}
+        {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script> --}}
         {{-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> --}}
-        <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js" defer></script>
 
 
         <script>
@@ -128,7 +135,10 @@
         </script>
     @endonce
     <script>
+<<<<<<< HEAD
         
+=======
+>>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         function close_sidebar(wht, elemen) {
             document.getElementById('sidebar').classList.toggle('collapsed')
             if (wht === 'hide') {
@@ -181,4 +191,5 @@
     @include('components.js.route-pop-up-button')
     @include('components.js.search-sidebar')
     @yield('script-base')
+    @stack('script-add')
 @endsection

@@ -6,30 +6,12 @@
 @extends('kelola_data.base-profile')
 
 @section('content-profile')
-                                {{-- {{ dd($user) }} --}}
+    {{-- {{ dd($user) }} --}}
 
     <style>
         .bg-primary-bs {
             background-color: #1C2762 !important;
         }
-
-        /* Ukuran teks disesuaikan */
-        /* .profile-wrapper {
-                                                                                        font-size: 16px;
-                                                                                        line-height: 1.7;
-                                                                                    }
-                                                                                    .profile-wrapper dt {
-                                                                                        font-size: 14px;
-                                                                                    }
-                                                                                    .profile-wrapper dd {
-                                                                                        font-size: 16px;
-                                                                                    }
-                                                                                    .profile-wrapper h2 {
-                                                                                        font-size: 20px;
-                                                                                    }
-                                                                                    .profile-wrapper h3 {
-                                                                                        font-size: 18px;
-                                                                                    } */
     </style>
 
     <div class="w-full max-w-full profile-wrapper">
@@ -121,40 +103,87 @@
                         </div>
                     </dl>
 
-                    <div class="flex justify-center items-center mt-10">
-                        @if ($user['is_active'] == true)
-                            <form id="form-nonaktif-{{ $user['id'] }}"
-                                action="{{ route('manage.pegawai.set-non-active', ['idUser' => $user['id']]) }}"
-                                method="POST" class="inline">
-                                @csrf
-                                <a href="#"
-                                    onclick="event.preventDefault(); konfirmasiNonaktif('{{ $user['id'] }}')"
-                                    class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gradient-to-b from-gray-100 to-gray-50
-                                px-3.5 py-2 text-xs font-medium text-gray-700 shadow-sm hover:from-gray-200 hover:to-gray-100
-                                focus:outline-none focus:ring-2 focus:ring-gray-400 active:scale-95 transition-all duration-200
-                                dark:from-gray-800 dark:to-gray-700 dark:text-gray-100">
-                                    <i class="fa-solid fa-power-off text-[13px] text-[#EF4444]"></i>
-                                    Nonaktifkan Akun
-                                </a>
-                            </form>
-                        @else
-                            <form id="form-aktif-{{ $user['id'] }}"
-                                action="{{ route('manage.pegawai.set-active', ['idUser' => $user['id']]) }}" method="POST"
-                                class="inline">
-                                @csrf
-                                <a href="#" onclick="event.preventDefault(); konfirmasiAktif('{{ $user['id'] }}')"
-                                    class="inline-flex items-center gap-2 rounded-lg border border-green-200 
-                                bg-gradient-to-b from-green-100 to-green-50 px-3.5 py-2 text-xs font-medium text-green-700 
-                                shadow-sm hover:from-green-200 hover:to-green-100 focus:outline-none focus:ring-2 
-                                focus:ring-green-400 active:scale-95 transition-all duration-200
-                                dark:from-green-800 dark:to-green-700 dark:text-green-100">
-                                    <i class="fa-solid fa-power-off text-[13px] text-[#10B981]"></i>
-                                    Aktifkan Akun
-                                </a>
-                            </form>
-                        @endif
-                    </div>
 
+                    @if (session('account')['is_admin'] == 1 && $user['id'] != session('account')['id'])
+                        <div class="mt-12 pt-8 border-t border-[#f2f2f7]">
+                            {{-- Label Penjelas: Khas Apple Settings --}}
+                            <div class="mb-4 px-1">
+                                <h3 class="text-[13px] font-bold text-[#1d1d1f] uppercase tracking-wider">Admin Privileges
+                                </h3>
+                                <p class="text-[13px] text-[#86868b] mt-1">
+                                    Tindakan di bawah ini memerlukan akses administrator. Mengubah status akun akan
+                                    berdampak
+                                    pada hak akses pengguna di seluruh sistem.
+                                </p>
+                            </div>
+
+                            <div
+                                class="flex justify-start items-center p-4 bg-[#f5f5f7]/50 rounded-2xl border border-[#f2f2f7]">
+                                @if ($user['is_active'] == true)
+                                    <form id="form-nonaktif-{{ $user['id'] }}"
+                                        action="{{ route('manage.pegawai.set-non-active', ['idUser' => $user['id']]) }}"
+                                        method="POST" class="inline">
+                                        @csrf
+                                        <a href="#"
+                                            onclick="event.preventDefault(); konfirmasiNonaktif(this)"
+                                            class="inline-flex items-center gap-2.5 rounded-xl border border-[#d1d1d6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#FF3B30] shadow-sm hover:bg-[#FFF5F5] hover:border-[#FF3B30]/30 active:scale-95 transition-all duration-200 group">
+                                            <i
+                                                class="fa-solid fa-power-off text-[14px] group-hover:rotate-12 transition-transform"></i>
+                                            Nonaktifkan Akun Pegawai
+                                        </a>
+                                    </form>
+                                @else
+                                    <form id="form-aktif-{{ $user['id'] }}"
+                                        action="{{ route('manage.pegawai.set-active', ['idUser' => $user['id']]) }}"
+                                        method="POST" class="inline">
+                                        @csrf
+                                        <a href="#"
+                                            onclick="event.preventDefault(); konfirmasiAktif(this)"
+                                            class="inline-flex items-center gap-2.5 rounded-xl border border-[#007AFF]/20 bg-white px-5 py-2.5 text-[13px] font-bold text-[#007AFF] shadow-sm hover:bg-[#E5F1FF] hover:border-[#007AFF]/40 active:scale-95 transition-all duration-200 group">
+                                            <i
+                                                class="fa-solid fa-power-off text-[14px] group-hover:rotate-12 transition-transform"></i>
+                                            Aktifkan Kembali Akun
+                                        </a>
+                                    </form>
+                                @endif
+                            </div>
+
+                            <div
+                                class="flex mt-3 justify-start items-center p-4 bg-[#f5f5f7]/50 rounded-2xl border border-[#f2f2f7]">
+                                @if (session('account')['is_admin']==1)
+
+                                    @if ($user['is_admin'] != true)
+                                        {{-- Asumsi pengecekan role --}}
+                                        <form id="form-set-admin-{{ $user['id'] }}"
+                                        action="{{ route('manage.pegawai.set-admin', ['idUser' => $user['id']]) }}" action=""
+                                            method="POST" class="inline">
+                                            @csrf
+                                            <a
+                                                onclick="event.preventDefault(); konfirmasiAdmin(this)"
+                                                class="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#34C759]/20 bg-white px-5 py-2.5 text-[13px] font-bold text-[#34C759] shadow-sm hover:bg-[#F2FBF4] hover:border-[#34C759]/40 active:scale-95 transition-all duration-200 group">
+                                                <i
+                                                    class="fa-solid fa-user-shield text-[14px] group-hover:scale-110 transition-transform"></i>
+                                                Berikan Hak Akses Admin
+                                            </a>
+                                        </form>
+                                    @else
+                                        <form id="form-remove-admin-{{ $user['id'] }}"
+                                        action="{{ route('manage.pegawai.set-non-admin', ['idUser' => $user['id']]) }}" action=""
+                                            method="POST" class="inline">
+                                            @csrf
+                                            <a
+                                                onclick="event.preventDefault(); konfirmasiCopotAdmin(this)"
+                                                class="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#5856D6]/20 bg-white px-5 py-2.5 text-[13px] font-bold text-[#5856D6] shadow-sm hover:bg-[#F5F5FF] hover:border-[#5856D6]/40 active:scale-95 transition-all duration-200 group">
+                                                <i
+                                                    class="fa-solid fa-user-minus text-[14px] group-hover:scale-110 transition-transform"></i>
+                                                Cabut Hak Akses Admin
+                                            </a>
+                                        </form>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+                    @endif
 
 
                 </div>
@@ -171,8 +200,11 @@
                             class="font-semibold tracking-wide shadow-sm py-3 px-5 rounded-b-lg bg-blue-500 text-white dark:text-gray-100">
                             Data Personal</h3>
                         <div class="flex md:items-center pt-2 items-end justify-end gap-2">
-                            <a href="#"
-                                class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b border-blue-200 border-1 px-3.5 py-2 text-xs font-medium text-blue-600 shadow-sm hover:from-blue-500 hover:to-blue-400 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200">
+                            <a href="{{ (session('account')['is_admin'] || isset(session('account')['role']['sumber daya manusia'])) && $user['id'] != session('account')['id']
+                        ? route('manage.pegawai.update-data', ['id_user' => $user['id']])
+                        : route('profile.update-data', ['id_user' => session('account')['id']]) }}"
+
+                                class="inline-flex items-center route_pop_up gap-2 rounded-lg bg-gradient-to-b border-blue-200 border-1 px-3.5 py-2 text-xs font-medium text-blue-600 shadow-sm hover:from-blue-500 hover:to-blue-400 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200">
                                 ✏️ <span>Ubah Data</span>
                             </a>
                         </div>
@@ -224,6 +256,17 @@
                             <dd
                                 class="mt-1 font-semibold text-gray-900 {{ $user['pegawai_detail']['nip'] ?? 'opacity-55' }}">
                                 {{ $user['pegawai_detail']['nip'] ?? 'Belum ada data' }}</dd>
+                            @if (isset($user['pegawai_detail']['nip']) && isset($user['pegawai_detail']['sk_ypt_or_amandemen']))
+                                <a href="{{ route('manage.sk.view',['id_sk_or_sk_number' => $user['pegawai_detail']['sk_ypt_or_amandemen']]) }}" title="File SK NIDN"
+                                    class="inline-flex items-center rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 ring-1 ring-inset ring-blue-700/10 hover:bg-blue-100 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-1 h-3 w-3" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    FILE SK
+                                </a>
+                            @endif
                         </div>
                         {{-- {{ dd($user['tipe_pegawai']) }} --}}
 
@@ -232,7 +275,7 @@
                             <dd class="mt-1">
                                 <span
                                     class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                                    {{ $user['pegawai_detail']['status_pegawai']['status_pegawai'] }}
+                                    {{ isset($user['pegawai_detail']['status_pegawai']) ? $user['pegawai_detail']['status_pegawai']['status_pegawai'] : 'Belum Diisi' }}
                                 </span>
                             </dd>
                         </div>
@@ -249,8 +292,8 @@
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Nomor Induk Tenaga Ahli (NITK)</dt>
                                 <dd
-                                    class="mt-1 font-semibold text-gray-900 {{ $user['pegawai_detail']['data_tpa']['nitk'] ?? 'opacity-55' }}">
-                                    {{ $user['pegawai_detail']['data_tpa']['nitk'] ?? 'Belum ada data' }}</dd>
+                                    class="mt-1 font-semibold text-gray-900 {{ $user['data_tpa']['nitk'] ?? 'opacity-55' }}">
+                                    {{ $user['data_tpa']['nitk'] ?? 'Belum ada data' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Jabatan Fungsional Karyawan (JFK)</dt>
@@ -274,10 +317,10 @@
                         <div>
                             <dt class="text-gray-500 dark:text-gray-400">Terhitung Mulai Tanggal (TMT)</dt>
                             <dd class="mt-1 font-medium text-gray-900 dark:text-gray-100">
-                                {{ $user['pegawai_detail']['tmt_mulai'] }}
+                                {{ $user['pegawai_detail']['tmt_mulai'] ?? '' }}
                             </dd>
                         </div>
-                        @if ($user['pegawai_detail']['tmt_selesai'] != null)
+                        @if (isset($user['pegawai_detail']['tmt_selesai']) && $user['pegawai_detail']['tmt_selesai'] != null)
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Tanggal Berhenti</dt>
                                 <dd class="mt-1 font-medium text-gray-900 dark:text-gray-100">-</dd>
@@ -294,23 +337,30 @@
                         <div class="mb-6 flex items-start justify-start">
                             <h3
                                 class="font-semibold tracking-wide py-3 shadow-sm px-5 rounded-b-lg bg-blue-500 text-white dark:text-gray-100">
-                                Data
-                                Kedosenan</h3>
+                                Data Kedosenan
+                            </h3>
                         </div>
+
                         <dl class="grid grid-cols-1 gap-x-8 gap-y-4 mb-4 sm:grid-cols-2">
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Nomor Induk Dosen Nasional (NIDN)</dt>
-                                <dd
-                                    class="mt-1 font-semibold text-gray-900 {{ $user['pegawai_detail']['data_dosen']['nidn'] ?? 'opacity-55' }}">
-                                    {{ $user['pegawai_detail']['data_dosen']['nidn']  ?? 'Belum ada data' }}</dd>
+                                <dd class="mt-1 flex items-center gap-2">
+                                    <span
+                                        class="font-semibold text-gray-900 {{ $user['data_dosen']['nidn'] ?? 'opacity-55' }}">
+                                        {{ $user['data_dosen']['nidn'] ?? 'Belum ada data' }}
+                                    </span>
+
+                                </dd>
                             </div>
 
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Nomor UPTK (NUPTK)</dt>
                                 <dd
-                                    class="mt-1 font-semibold text-gray-900 {{ $user['pegawai_detail']['data_dosen']['nuptk']  ?? 'opacity-55' }}">
-                                    {{ $user['pegawai_detail']['data_dosen']['nuptk'] ?? 'Belum ada data' }}</dd>
+                                    class="mt-1 font-semibold text-gray-900 {{ $user['data_dosen']['nuptk'] ?? 'opacity-55' }}">
+                                    {{ $user['data_dosen']['nuptk'] ?? 'Belum ada data' }}
+                                </dd>
                             </div>
+
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Program Studi</dt>
                                 <dd class="mt-1">
@@ -320,13 +370,13 @@
                                     </span>
                                 </dd>
                             </div>
+
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Jabatan Fungsional Akademik (JFA)</dt>
                                 <dd class="mt-1">
                                     <span
                                         class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200">
                                         {{ $user->dosen->jfa_aktif[0]->jfa->nama_jabatan ?? 'Belum ada data' }}
-                                        {{-- {{ dd($user->dosen, $user) }} --}}
                                     </span>
                                 </dd>
                             </div>
@@ -336,11 +386,57 @@
                             <div>
                                 <dt class="text-gray-500 dark:text-gray-400">Pangkat & Golongan</dt>
                                 <dd class="mt-1 font-medium text-gray-900 dark:text-gray-100">
-                                    {{-- {{ dd($user->dosen->pangkat_golongan_aktif[0]->refPangkatGolongan) }} --}}
                                     {{ isset($user->dosen->pangkat_golongan_aktif[0]) ? $user->dosen->pangkat_golongan_aktif[0]->refPangkatGolongan->pangkat . ' Golongan ' . $user->dosen->pangkat_golongan_aktif[0]->refPangkatGolongan->golongan : 'Belum ada data' }}
                                 </dd>
                             </div>
-                            @if ($user['pegawai_detail']['tmt_selesai'] != null)
+
+                            <div>
+                                <dt class="text-gray-500 dark:text-gray-400">Sertifikasi Dosen</dt>
+                                <dd class="mt-1 flex items-center gap-2">
+                                    {{-- {{ dd($user) }} --}}
+                                    @php
+                                        $serdos = $user->data_dosen->serdos ?? null;
+                                    @endphp
+                                    @if ($serdos != null)
+                                        <span class="font-medium text-gray-900 dark:text-gray-100">
+                                            {{ $serdos->nomor_registrasi }}
+                                        </span>
+                                        {{-- {{ dd($serdos->id) }} --}}
+                                        <a href="{{ route('manage.sertifikasi-dosen.view', $serdos->id) }}"
+                                            title="File Sertifikat Dosen"
+                                            class="inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 ring-1 ring-inset ring-amber-700/10 hover:bg-amber-100 transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="mr-1 h-3 w-3" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            FILE SERDOS
+                                        </a>
+                                    @else
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-sm italic text-gray-400 dark:text-gray-500">Belum ada
+                                                data</span>
+                                            {{-- @if (session('account')['is_admin'] != 1) --}}
+                                            @if(isset($user->dosen))
+                                            <a href="{{ route('manage.sertifikasi-dosen.input', ['dosen_id' => $user->dosen->id]) }}"
+                                                class="inline-flex items-center route_pop_up gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 ring-1 ring-inset ring-blue-600/20 hover:bg-blue-600 hover:text-white transition-all duration-200">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3"
+                                                    viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd"
+                                                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                        clip-rule="evenodd" />
+                                                </svg>
+                                                Isi Sekarang
+                                            </a>
+
+                                            @endif
+                                            {{-- @endif --}}
+                                        </div>
+                                    @endif
+                                </dd>
+                            </div>
+
+                            @if (isset($user['pegawai_detail']['tmt_selesai']) && $user['pegawai_detail']['tmt_selesai'] != null)
                                 <div>
                                     <dt class="text-gray-500 dark:text-gray-400">Tanggal Berhenti</dt>
                                     <dd class="mt-1 font-medium text-gray-900 dark:text-gray-100">-</dd>
@@ -357,7 +453,7 @@
                         <div class="flex align-items-center flex justify-between">
                             <h3 class="text-lg font-semibold tracking-wide text-gray-900 dark:text-gray-100">Kontak Darurat
                             </h3>
-                            <a href="{{ session('account')['is_admin'] && $user['id'] != session('account')['id']
+                            <a href="{{ (session('account')['is_admin'] || isset(session('account')['role']['sumber daya manusia'])) && $user['id'] != session('account')['id']
                                 ? route('manage.emergency-contact.list', ['id_User' => $user['id']])
                                 : route('profile.emergency-contacts.list', ['id_User' => session('account')['id']]) }}"
                                 class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b border-blue-200 border-1 px-3.5 py-2 text-xs font-medium text-blue-600 shadow-sm hover:from-blue-500 hover:to-blue-400 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200">
@@ -419,7 +515,8 @@
                                                     <circle cx="12" cy="12" r="2" fill="currentColor" />
                                                 </svg>
                                                 {{-- {{ Dd( $contact['alamat']) }} --}}
-                                                <span>{{ $contact['alamat'] ?? $contact['alamat'] == null || $contact['alamat'] == '' ? 'Belum diisi' : 'Belum diisi' }}</span>
+                                                <span>{{ $contact['alamat'] ?? $contact['alamat'] == null || $contact['alamat'] ==
+                                                '' ? 'Belum diisi' : 'Belum diisi' }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -430,7 +527,7 @@
                             <div class="col-span-full flex flex-col items-center justify-center py-10 px-4">
                                 <span
                                     class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-medium bg-gray-400 text-gray-100 border border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500">
-                                    
+
                                     Belum ada data kontak darurat
                                 </span>
                             </div>
@@ -475,7 +572,19 @@
     </div>
 
 
-    <script>
+
+@endsection
+
+
+@push('script-under-base')
+@include('kelola_data.pegawai.js.active-and-nonactive-pegawai')
+@include('kelola_data.pegawai.js.admin-and-nonadmin')
+<script>
+
+        // public function konfirmasiAdmin(elemen){
+        //     elemen.getAttribute('href');
+
+        // }
         document.addEventListener('DOMContentLoaded', function() {
             const copyButtons = document.querySelectorAll('.copy');
             const toastEl = document.getElementById('copyToast');
@@ -512,4 +621,4 @@
             });
         });
     </script>
-@endsection
+@endpush

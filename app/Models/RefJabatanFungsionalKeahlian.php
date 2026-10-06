@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class refJabatanFungsionalKeahlian extends Model
+class RefJabatanFungsionalKeahlian extends Model
 {
     /** @use HasFactory<\Database\Factories\RefJabatanFungsionalTpaFactory> */
     use HasFactory;
@@ -17,6 +17,8 @@ class refJabatanFungsionalKeahlian extends Model
 
     protected $fillable = [
         'nama_jfk',
+        'urut',
+
     ];
 
     protected $casts = [
