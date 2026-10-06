@@ -26,26 +26,9 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-<<<<<<< HEAD
-    $path = database_path('sdm_new.sql');
-
-    $sql = File::get($path);
-
-    DB::unprepared($sql);
-
-    $this->call([
-        RefJenjangPendidikanSeeder::class,
-        UserSeeder::class,
-        RiwayatJenjangPendidikanSeeder::class,
-        \Database\Seeders\TargetKinerjaSeeder::class,
-        \Database\Seeders\TargetKinerjaHarianSeeder::class,
-        \Database\Seeders\PelaporanPekerjaanSeeder::class,
-    ]);
-=======
         $path = database_path('sdm_new.sql');
         $sql = File::get($path);
         DB::unprepared($sql);
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
         $this->call([
 

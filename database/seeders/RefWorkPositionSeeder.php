@@ -13,7 +13,6 @@ class RefWorkPositionSeeder extends Seeder
      */
     public function run(): void
     {
-<<<<<<< HEAD
         // DB::table('ref_work_positions')->insert([
         //     [
         //         'position_name' => 'Fakultas',
@@ -28,21 +27,5 @@ class RefWorkPositionSeeder extends Seeder
         //         'updated_at' => now(),
         //     ],
         // ]);
-=======
-        DB::table('Ref_work_positions')->insert([
-            [
-                'position_name' => 'Fakultas',
-                'singkatan' => 'FAK',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'position_name' => 'Prodi',
-                'singkatan' => 'PRD',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
     }
 }
