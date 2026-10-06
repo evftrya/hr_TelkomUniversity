@@ -9,15 +9,6 @@ class FakultasSeeder extends Seeder
 {
     public function run(): void
     {
-<<<<<<< HEAD
-        // $data = 
-        // [
-        //     ['nama_fakultas' => 'Fakultas Teknik Elektro'],
-        //     ['nama_fakultas' => 'Fakultas Rekayasa Industri'],
-        //     ['nama_fakultas' => 'Fakultas Informatika'],
-        //     ['nama_fakultas' => 'Fakultas Ekonomi dan Bisnis']
-        // ];
-=======
         $data =
             [
                 [
@@ -44,7 +35,6 @@ class FakultasSeeder extends Seeder
             ];
 
 
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
 
 
