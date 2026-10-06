@@ -43,11 +43,8 @@ class Pengawakan extends Model
     public function formasi()
     {
         return $this->belongsTo(Formation::class, 'formasi_id', 'id');
-<<<<<<< HEAD:app/Models/pengawakan.php
-=======
         // return $this->belongsTo(Formation::with('level_data'), 'formasi_id', 'id');
 
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791:app/Models/Pengawakan.php
     }
 
     public function sk_ypt()

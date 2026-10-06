@@ -42,7 +42,7 @@ class RiwayatJenjangPendidikanController extends Controller
     public function new()
     {
 <<<<<<< HEAD
-        
+
         $data_user = user::where('id', request()->id_user)->first();
         // dd($data_user);
         $jenjang_pendidikans = RefJenjangPendidikan::all()->sortBy('jenjang_pendidikan');

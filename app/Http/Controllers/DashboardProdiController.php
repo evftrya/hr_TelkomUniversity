@@ -5,11 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Prodi;
 use App\Models\Fakultas;
 use App\Models\User;
-<<<<<<< HEAD
 use App\Models\work_position;
-=======
-use App\Models\Work_Position;
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 use Illuminate\Http\Request;
 
 class DashboardProdiController extends Controller
@@ -22,7 +18,6 @@ class DashboardProdiController extends Controller
         // $cek_user_study = User::with('last_studi')->get();
         // dd($cek_user_study[0]->last_studi());
         $type = $request->get('type', 'all');
-<<<<<<< HEAD
 
         $query = work_position::with('prodi_parent');
         // dd($query);
@@ -35,19 +30,6 @@ class DashboardProdiController extends Controller
             $query->whereIn('type_work_position', ['Program Studi', 'Bagian']);
         }
 
-=======
-        $query = Work_Position::with('prodi_parent');
-        // dd($query);
-
-        if ($type == 'dosen') {
-            $query->where('type_work_position', 'Program Studi');
-        } elseif ($type == 'tpa') {
-            $query->where('type_work_position', 'Bagian');
-        } else {
-            $query->whereIn('type_work_position', ['Program Studi', 'Bagian']);
-        }
-
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         $prodis = $query->get();
         // dd($prodis);
 
@@ -114,11 +96,7 @@ class DashboardProdiController extends Controller
      */
     public function fungsional()
     {
-<<<<<<< HEAD
         $prodis = work_position::where('type_work_position', 'Program Studi')->with('prodi_parent')->get();
-=======
-        $prodis = Work_Position::where('type_work_position', 'Program Studi')->with('prodi_parent')->get();
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
         $prodiStats = $prodis->map(function ($prodi) {
             $dosens = $this->getDosens($prodi);
@@ -208,11 +186,7 @@ class DashboardProdiController extends Controller
      */
     public function kepegawaian()
     {
-<<<<<<< HEAD
         $prodis = work_position::where('type_work_position', 'Program Studi')->with('prodi_parent')->get();
-=======
-        $prodis = Work_Position::where('type_work_position', 'Program Studi')->with('prodi_parent')->get();
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         // dd($prodis);
 
         $prodiStats = $prodis->map(function ($prodi) {

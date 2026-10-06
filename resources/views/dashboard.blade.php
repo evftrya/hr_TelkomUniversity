@@ -44,13 +44,8 @@
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 <!-- App: Dashboard -->
                 @foreach ($moduls as $modul)
-<<<<<<< HEAD
-                <a href="{{ $modul[2] }}"
-                    class="group route_pop_up relative flex flex-col items-center justify-center rounded-2xl bg-white p-6 border border-gray-200 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-blue-400 dark:bg-gray-900 dark:border-gray-700">
-=======
                     <a href="{{ $modul[2] }}"
                         class="group route_pop_up relative flex flex-col items-center justify-center rounded-2xl bg-white p-6 border border-gray-200 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-blue-400 dark:bg-gray-900 dark:border-gray-700">
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
                         <!-- Icon -->
                         <div
