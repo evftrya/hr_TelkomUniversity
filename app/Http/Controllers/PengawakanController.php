@@ -16,14 +16,6 @@ class PengawakanController extends Controller
 {
     public function index()
     {
-<<<<<<< HEAD
-        // $formations = json_decode(Formation::with(['bagian', 'prodi', 'fakultas','level_id','atasan_formation'])
-        //                             ->orderBy('atasan_formasi_id')
-        //                             ->get());
-        $pemetaans = json_decode(Pengawakan::with(['users', 'formasi', 'sk_ypt'])
-            ->join('users', 'pengawakans.users_id', '=', 'users.id')
-            ->where('tmt_selesai', null)
-=======
         // dd(session('account')['id']);
         if (!(isset(session('account')['role']['is_admin']) || isset(session('account')['role']['is_sdm']))) {
             // dd('masuk');
@@ -36,7 +28,6 @@ class PengawakanController extends Controller
                 AND (p0.tmt_selesai IS NULL OR p0.tmt_selesai >= CURDATE())
             ', [session('account')['id']]);
             // dd($active_formasi);
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
             $ids = collect($active_formasi)->pluck('aktif_formasi')->toArray();
 
@@ -457,9 +448,6 @@ class PengawakanController extends Controller
         }
     }
 
-<<<<<<< HEAD
-    
-=======
     public function struktur(Request $request)
     {
         $validated = $request->validate([
@@ -532,5 +520,4 @@ class PengawakanController extends Controller
 
         return $this->CekReview($route, '1P8', 'MELIHAT STRUKTUR PEMETAAN YANG SEDANG AKTIF', true);
     }
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 }

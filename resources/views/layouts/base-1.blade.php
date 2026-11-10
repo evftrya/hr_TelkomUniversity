@@ -42,11 +42,7 @@
             background-color: #1C2762 !important;
             color: white !important;
         }
-<<<<<<< HEAD
-        
-=======
 
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         #sidebar a.active i {
             color: white !important;
         }
@@ -135,10 +131,6 @@
         </script>
     @endonce
     <script>
-<<<<<<< HEAD
-        
-=======
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
         function close_sidebar(wht, elemen) {
             document.getElementById('sidebar').classList.toggle('collapsed')
             if (wht === 'hide') {

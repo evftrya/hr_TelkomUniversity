@@ -1,17 +1,4 @@
 <nav x-data="{ open: false }" class="border-b border-gray-100 bg-blue-950 dark:bg-gray-800 dark:border-gray-700">
-<<<<<<< HEAD
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-full px-4 mx-3 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <!-- Left: Logo -->
-            <div class="flex items-center">
-                <div class="flex items-center shrink-0 active:scale-90">
-                    <a href="{{ route('home') }}" class="route_pop_up">
-                        <x-application-logo class="block w-auto text-white fill-current h-9 dark:text-gray-200" />
-                    </a>
-                </div>
-            </div>
-=======
 	<!-- Primary Navigation Menu -->
 	<div class="max-w-full px-4 mx-3 sm:px-6 lg:px-8">
 		<div class="flex justify-between h-16">
@@ -24,7 +11,6 @@
 					</a>
 				</div>
 			</div>
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
 			<!-- Center: Navigation Links -->
 			<div class="hidden md:flex md:items-center md:justify-center md:flex-1">

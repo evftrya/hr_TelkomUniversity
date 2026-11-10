@@ -13,28 +13,20 @@
     </title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-<<<<<<< HEAD
-=======
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<<<<<<< HEAD
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-=======
     {{-- <link rel="stylesheet" --}}
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
     <style>
         .pattern-batik-kawung {
@@ -61,39 +53,25 @@
             font-family: 'Inter', sans-serif;
         }
     </style>
-<<<<<<< HEAD
-
-    @yield('header')
-</head>
-=======
 
     @yield('header')
 </head>
 
 <body class="font-sans antialiased pattern-batik-kawung bg-yellow-400 h-auto hide-scrollbar">
     {{-- <body class="font-sans antialiased pattern-batik-kawung bg-[#DEDEDE] h-auto hide-scrollbar"> --}}
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 
     <div class="flex-shrink w-full min-h-screen pattern-batik-kawung bg-gray-100 dark:bg-gray-900 hide-scrollbar">
         @include('layouts.navigation')
 
         @isset($header)
-<<<<<<< HEAD
-            <header class="bg-white min-h-screen dark:bg-gray-800" id="header-app">
-=======
             <header class="bg-white min-h-screen pattern-batik-kawung dark:bg-gray-800" id="header-app">
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
                 <div class="px-4 py-6 mx-auto max-w-7xl sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
             </header>
         @endisset
 
-<<<<<<< HEAD
-        <main class="flex-shrink-0 pattern-batik-kawung">
-=======
         <main class="flex-shrink-0 pattern-batik-kawung my-2 min-h-screen">
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
             @yield('content')
         </main>
 
@@ -101,14 +79,6 @@
     </div>
 
     <!-- Scripts at the end of body -->
-<<<<<<< HEAD
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/bootstrap-table@1.22.1/dist/bootstrap-table.min.js"></script>
-    <script
-        src="https://unpkg.com/bootstrap-table@1.22.1/dist/extensions/filter-control/bootstrap-table-filter-control.min.js">
-    </script>
-=======
     <script src="https://code.jquery.com/jquery-3.6.0.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="https://unpkg.com/bootstrap-table@1.22.1/dist/bootstrap-table.min.js" defer></script>
@@ -116,7 +86,6 @@
     <script
         src="https://unpkg.com/bootstrap-table@1.22.1/dist/extensions/filter-control/bootstrap-table-filter-control.min.js"
         defer></script>
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     @yield('script')
@@ -124,18 +93,6 @@
     @include('kelola_data.pegawai.js.alert-success-from-controller')
     @include('components.js.pop-message')
     @include('components.js.route-pop-up-button')
-<<<<<<< HEAD
-    <script>
-        @if (session('message'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Info',
-                text: "{{ session('message') }}",
-                confirmButtonText: 'OK'
-            });
-        @endif
-    </script>
-=======
     @if (session('message'))
     <script>
         // Swal.fire({
@@ -228,7 +185,6 @@
             route="{{ route('testing', ['kode' => $testing['kode'], 'nama_fitur' => $testing['name']]) }}"
             fitur_code="{{ $testing['kode'] }}" fitur_name="{!! html_entity_decode($testing['name']) !!}" :config="$testingQuestions" />
     @endif
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
 </body>
 
 </html>

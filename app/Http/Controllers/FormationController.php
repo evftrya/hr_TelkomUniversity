@@ -135,18 +135,6 @@ class FormationController extends Controller
        }
     }
 
-<<<<<<< HEAD
-    public function get_structure_top($id_pemetaan){
-
-    }
-
-    public function get_structure_down($id_pemetaan){
-        
-    }
-
-    public function get_structure_top_down($id_pemetaan){
-
-=======
     public function validation($request, $id=null){
         $id = $id==null?',null':','.$id;
         return [[
@@ -170,6 +158,5 @@ class FormationController extends Controller
             'atasan_formasi_id' => 'Formasi Atasan',
             'work_position_id' => 'Bagian'
         ]];
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
     }
 }

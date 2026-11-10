@@ -200,12 +200,8 @@
                 <h4 class="font-semibold text-blue-900 mb-2">Informasi</h4>
                 <p class="text-sm text-blue-800">
                     Untuk melihat statistik dosen per prodi (Pendidikan, Jabatan Fungsional, Kepegawaian),
-<<<<<<< HEAD
-                    silakan buka menu <strong><a href="{{ route('manage.jenjang-pendidikan.list') }}" class="route_pop_up">"Dashboard Prodi"</a></strong> di sidebar.
-=======
                     silakan buka menu <strong><a href="{{ route('manage.jenjang-pendidikan.list') }}"
                             class="route_pop_up">"Dashboard Prodi"</a></strong> di sidebar.
->>>>>>> 2a0fb4d68bec001f6006d5d9d457a631778c7791
                 </p>
             </div>
         </div>
