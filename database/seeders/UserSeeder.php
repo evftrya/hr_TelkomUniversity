@@ -30,7 +30,7 @@ class UserSeeder extends Seeder
 
         // $this->for_Development();
         $this->for_Deployment();
-        dd(count(User::all()));
+        // dd(count(User::all()));
 
         $refJenjangPendidikan = \App\Models\RefJenjangPendidikan::all();
         $refPangkatGolongan = \App\Models\RefPangkatGolongan::all();
