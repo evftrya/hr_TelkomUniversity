@@ -106,8 +106,8 @@
                     id="nuptk" nm="nuptk" max="30" :req=false></x-itxt>
                 <x-itxt lbl="Nomor Induk Dosen Nasional (NIDN)" plc="86546854655" nm="nidn" max="30"
                     fill="data-dosen" id="nidn" :req=false></x-itxt>
-                <x-itxt lbl="Nomor Induk Tenaga Kerja (NITK)" plc="86546854655" nm="nitk" max="50"
-                fill="data-tpa" id="nitk" :req=false></x-itxt>
+                    <x-itxt lbl="Nomor Induk Tenaga Kerja (NITK)" plc="86546854655" nm="nitk" max="50"
+                    fill="data-tpa" id="nitk" :req=false></x-itxt>
 
 
 

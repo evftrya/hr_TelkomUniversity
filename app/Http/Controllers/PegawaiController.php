@@ -3,6 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dosen;
+use App\Models\Emergency_contact;
+use App\Models\Fakultas;
+// use App\Models\formation;
+use App\Models\Prodi;
+use App\Models\RefBagian;
+use App\Models\refJabatanFungsionalAkademik;
 use App\Models\Formation;
 use App\Models\RefJenjangPendidikan;
 use App\Models\RefPangkatGolongan;
@@ -85,8 +91,8 @@ class PegawaiController extends Controller
 
         $options = [
             'jenjang_pendidikan' => RefJenjangPendidikan::all(),
-            'status_pegawai' => RefStatusPegawai::all(),
-            'jenjang_jfa' => RefPangkatGolongan::all(),
+            'status_pegawai'     => RefStatusPegawai::all(),
+            'jenjang_jfa'        => RefPangkatGolongan::all(),
         ];
 
         $jenjang_pendidikan_options = $options['jenjang_pendidikan'];

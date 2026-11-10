@@ -29,50 +29,78 @@ use Illuminate\View\View;
 
 class AllAboutAuthController extends Controller
 {
-    public function starterSendToUsers(){
+    
+    public function starterSendToUsers()
+    {
+        $successEmails = [];
+        $failedEmails = [];
+
         try {
-            // $user = User::where('email_institusi', $email_institusi)->first();
-            $users = User::all();
-            foreach($users as $user){
-                if($user->done_inform == false){
+            $users = User::where('done_inform', false)->get();
+
+            foreach ($users as $user) {
+                try {
                     $this->sendFirstEmail($user);
+
+                    $successEmails[] = $user->email_pribadi;
+
+                } catch (\Throwable $e) {
+                    $failedEmails[] = [
+                        'email' => $user->email_pribadi,
+                        'error' => $e->getMessage()
+                    ];
                 }
             }
-            return response()->json(['success' => true, 'data' => ['Berhasil mengirim ke semua email pengguna']], 200);
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error_alert', $e->getMessage());
+
+            return response()->json([
+                'success' => count($failedEmails) === 0,
+                'message' => 'Proses pengiriman email selesai.',
+                'data' => [
+                    'total_users' => $users->count(),
+                    'total_success' => count($successEmails),
+                    'total_failed' => count($failedEmails),
+                    'success_emails' => $successEmails,
+                    'failed_emails' => $failedEmails
+                ]
+            ], 200);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
-    public function sendFirstEmail($userp){
-        //updatePassword
-        $user = User::find($userp->id);
-        $pass = $this->batasi50Karakter($userp->tempat_lahir.'_'.$userp->username);
+    public function sendFirstEmail($user)
+    {
+        $pass = $this->batasi50Karakter(
+            $user->tempat_lahir . '_' . $user->username
+        );
+
         $user->password = bcrypt($pass);
         $user->is_new = true;
 
-        try {
-            // $user = User::where('email_institusi', $email_institusi)->first();
-            if ($user != null) {
-                // if($user->verified_code==null){
-                    $otp = (string) random_int(100000, 999999);
-                    $user->verified_code = $otp;
-                    Mail::to($user->email_pribadi)->send(new EmailInformation($user->email_pribadi, $pass, $user->nama_lengkap, $user->jenis_kelamin,$user->email_institusi));
-                    $user->save();
-                // }
-                // $email_pribadi = $this->mask_email($user->email_pribadi);
-                return response()->json(['success' => true, 'data' => ['Berhasil mengirim ke email', $user->email_pribadi]], 200);
-                $user->done_inform = true;
-                $user->save();
+        $otp = (string) random_int(100000, 999999);
+        $user->verified_code = $otp;
 
-            } else {
-                throw new \Exception('Tidak ada akun dengan email institusi tersebut');
-            }
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error_alert', $e->getMessage());
-        }
+        Mail::to($user->email_pribadi)->send(
+            new EmailInformation(
+                $user->email_pribadi,
+                $pass,
+                $user->nama_lengkap,
+                $user->jenis_kelamin,
+                $user->email_institusi
+            )
+        );
 
+        // Simpan perubahan hanya jika email berhasil dikirim
+        $user->done_inform = true;
+        $user->save();
+
+        return true;
     }
+
 
     function batasi50Karakter($teks) {
     // Mengecek apakah panjang teks lebih dari 50 karakter
