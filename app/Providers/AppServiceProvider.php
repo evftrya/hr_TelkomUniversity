@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth; // <-- Pastikan ini di-import
 use App\Models\Dupak\NotifikasiDupakModel; // <-- Pastikan ini di-import
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (app()->environment('production')) {
+            URL::forceScheme('https');
+        }
         // ✅ middleware tetap
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('admin', \App\Http\Middleware\AdminMiddleware::class);
