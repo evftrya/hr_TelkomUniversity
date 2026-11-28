@@ -28,8 +28,8 @@ class UserSeeder extends Seeder
     {
         RefResearchCoe::factory()->count(5)->create();
 
-        // $this->for_Development();
-        $this->for_Deployment();
+        $this->for_Development();
+        // $this->for_Deployment();
         // dd(count(User::all()));
 
         $refJenjangPendidikan = \App\Models\RefJenjangPendidikan::all();
@@ -374,13 +374,13 @@ class UserSeeder extends Seeder
 
             // Assign kelompok keahlian ke dosen
             $randomNumber = fake()->numberBetween(0, count($SubkelompokKeahlian) - 1);
-            // if ($kelompokKeahlian->isNotEmpty()) {
-            //     $numAssign = fake()->numberBetween(1, min(3, $kelompokKeahlian->count()));
-            //     $assignedKK = $kelompokKeahlian->random($numAssign);
-            //     foreach ($assignedKK as $kk) {
-            //         $dosen->kelompokKeahlian()->attach($kk->id);
-            //     }
-            // }
+            if ($kelompokKeahlian->isNotEmpty()) {
+                $numAssign = fake()->numberBetween(1, min(3, $kelompokKeahlian->count()));
+                $assignedKK = $kelompokKeahlian->random($numAssign);
+                foreach ($assignedKK as $kk) {
+                    $dosen->kelompokKeahlian()->attach($kk->id);
+                }
+            }
 
             $kk_dosen = DosenHasKK::factory()->create([
                 'dosen_id' => $dosen->id,
@@ -511,16 +511,16 @@ class UserSeeder extends Seeder
         }
     }
 
-    public function  for_Deployment(){
-        User::factory()->create([
-            'id' => '342q-234t-234x-432r',
-            'nama_lengkap' => 'Admin Telkom University',
-            'email_institusi' => 'admin@telkomuniversity.ac.id',
-            'is_admin' => 1,
-            'is_new' => 0,
-            'email_verified_at' => now(),
-        ]);
-    }
+    // public function  for_Deployment(){
+    //     User::factory()->create([
+    //         'id' => '342q-234t-234x-432r',
+    //         'nama_lengkap' => 'Admin Telkom University',
+    //         'email_institusi' => 'admin@telkomuniversity.ac.id',
+    //         'is_admin' => 1,
+    //         'is_new' => 0,
+    //         'email_verified_at' => now(),
+    //     ]);
+    // }
     public function for_Development(){
         User::factory()->create([
             'id' => '342q-234t-234x-432i',

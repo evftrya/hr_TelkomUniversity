@@ -19,12 +19,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->forDeployment();
+        $this->forDevelopment();
     }
 
     public function forDeployment(){
         User::factory()->create([
-            'id' => '342q-234t-234x-432r',
+            'id' => '342q-234t-224x-432r',
             'nama_lengkap' => 'Admin Uno',
             'email_institusi' => 'admin@loginaja.com',
             'email_pribadi' => 'zahidabdullahnm@gmail.com',
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
         User::factory()->create([
-            'id' => '342q-234t-234x-433r',
+            'id' => '342q-234t-224x-433r',
             'nama_lengkap' => 'Admin Dos',
             'email_institusi' => 'admin@loginaja2.com',
             'email_pribadi' => 'zahidabdullahnur@student.telkomuniversity.ac.id',
@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
         User::factory()->create([
-            'id' => '342q-234t-234x-434r',
+            'id' => '342q-234t-224x-434r',
             'nama_lengkap' => 'Admin Tres',
             'email_institusi' => 'admin@loginaja3.com',
             'email_pribadi' => 'zahidabdullahnur@gmail.com',
@@ -62,6 +62,7 @@ class DatabaseSeeder extends Seeder
     }
 
     public function forDevelopment(){
+        $this->forDeployment();
         // Check if database is already seeded to avoid Duplicate Entry errors
         if (DB::table('Ref_work_positions')->count() > 0) {
             $this->command->info('Database already seeded. Skipping raw SQL and subsequent seeders.');
