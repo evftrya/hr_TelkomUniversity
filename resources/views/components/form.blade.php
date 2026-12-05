@@ -5,6 +5,7 @@
     'class' => null,
     'cancelRoute' => null,
     'base_route' => null,
+    'use_default_save' => "true",
 ])
 <form action="{{ $route }}" @if ($base_route != null) base-route="{{ $base_route }}" @endif
     id="{{ $id }}" class="{{ $class }} flex flex-col gap-11 w-full max-w-100 mx-auto"
@@ -27,7 +28,30 @@
     {{ $slot }}
 
 
-    <div class="flex justify-end gap-3 mt-6">
+    @if($use_default_save=="true")
+        <div class="flex justify-end gap-3 mt-6" >
+
+            @if ($cancelRoute)
+                <a href="{{ $cancelRoute }}"
+                    class="px-6 py-2 active:scale-95 bg-gray-300 text-gray-700 rounded-md font-medium hover:bg-gray-400 transition">
+                    Batal
+                </a>
+            @endif
+            <button type="button" onclick="confirmReset(this)"
+                class="px-6 py-2 active:scale-95 bg-gray-200 text-gray-700 rounded-md font-medium hover:bg-gray-300 transition">
+                Reset
+            </button>
+            <button type="submit" id="button_{{ $id }}" onclick="form_loading(this)"
+                class="px-6 py-2 active:scale-95 bg-black text-white rounded-md font-medium hover:bg-gray-800 transition flex items-center gap-2">
+
+                {{-- <?xml version="1.0" encoding="utf-8"?> --}}
+                <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+                    xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" fill="white" viewBox="0 0 122.88 108.95"
+                    style="enable-background:new 0 0 122.88 108.95" xml:space="preserve">
+                    <g>
+                        <path
+                            d="M23.01,0h76.87c6.33,0,12.08,2.59,16.25,6.76c4.17,4.17,6.76,9.92,6.76,16.25v62.93c0,6.33-2.59,12.08-6.76,16.25 c-4.17,4.17-9.92,6.76-16.25,6.76H23.01c-6.33,0-12.08-2.59-16.25-6.76C2.59,98.02,0,92.27,0,85.94V23.01 c0-6.33,2.59-12.08,6.76-16.
+            <div class="flex justify-end gap-3 mt-6" >
 
         @if ($cancelRoute)
             <a href="{{ $cancelRoute }}"
@@ -52,10 +76,9 @@
                 </g>
             </svg>
             Simpan Data
-
-
         </button>
     </div>
+    @endif
 </form>
 
 

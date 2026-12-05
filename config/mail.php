@@ -48,6 +48,20 @@ return [
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
+        'domain_smtp' => [
+            'transport' => 'smtp',
+            // 'host' => env('MAIL_DOMAIN_HOST', 'smtp.instansi.go.id'),
+            // 'port' => env('MAIL_DOMAIN_PORT', 587),
+            // 'username' => env('MAIL_DOMAIN_USERNAME', 'no-reply@instansi.go.id'),
+            // 'password' => env('MAIL_DOMAIN_PASSWORD', 'password-rahasia'),
+            // 'encryption' => env('MAIL_DOMAIN_ENCRYPTION', 'tls'),
+            'host' => env('MAIL_DOMAIN_HOST'),
+            'port' => env('MAIL_DOMAIN_PORT'),
+            'username' => env('MAIL_DOMAIN_USERNAME'),
+            'password' => env('MAIL_DOMAIN_PASSWORD'),
+            'encryption' => env('MAIL_DOMAIN_ENCRYPTION'),
+            'timeout' => NULL,
+        ],
 
         'ses' => [
             'transport' => 'ses',
@@ -113,6 +127,10 @@ return [
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
+    ],
+
+    'domain_from' => [
+    '   address' => env('MAIL_DOMAIN_FROM_ADDRESS', 'no-reply@instansi.go.id'),
     ],
 
 ];

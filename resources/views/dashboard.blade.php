@@ -3,6 +3,10 @@
         ['Kinerja Pegawai', 'Analisis TPA', route('manage.target-kinerja.index'), 'fa-solid fa-chart-line', '#28B463'], // hijau seimbang dan produktif
     ];
 
+    if($user->is_admin == 1){
+        $moduls[] = ['Blast Email', 'Send Email To Everyone', route('blast-email.new'), 'fa-solid bi bi-envelope-plus-fill', '#2E86AB'];
+    }
+
     // Jika butuh tambahan modul khusus untuk kondisi tertentu
     if ($user->tipe_pegawai != 'TPA' || $user->is_admin == 1) {
         $moduls[] = ['Data Kepegawaian', 'Master Data', route('manage.view'), 'fa-solid fa-users-gear', '#2E86AB'];

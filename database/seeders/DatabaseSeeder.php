@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
     }
 
     public function forDevelopment(){
-        $this->forDeployment();
+        // $this->forDeployment();
         // Check if database is already seeded to avoid Duplicate Entry errors
         if (DB::table('Ref_work_positions')->count() > 0) {
             $this->command->info('Database already seeded. Skipping raw SQL and subsequent seeders.');

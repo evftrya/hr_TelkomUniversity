@@ -319,6 +319,7 @@ class UserSeeder extends Seeder
         $refJFA = \App\Models\RefJabatanFungsionalAkademik::all();
         $refJFK = \App\Models\RefJabatanFungsionalKeahlian::all();
         $SubkelompokKeahlian = \App\Models\RefSubKelompokKeahlian::all();
+        $kelompokKeahlian = \App\Models\KelompokKeahlian::all();
 
         emergency_contact::factory(2)->create([
             'users_id' => $user->id,
@@ -374,13 +375,13 @@ class UserSeeder extends Seeder
 
             // Assign kelompok keahlian ke dosen
             $randomNumber = fake()->numberBetween(0, count($SubkelompokKeahlian) - 1);
-            if ($kelompokKeahlian->isNotEmpty()) {
-                $numAssign = fake()->numberBetween(1, min(3, $kelompokKeahlian->count()));
-                $assignedKK = $kelompokKeahlian->random($numAssign);
-                foreach ($assignedKK as $kk) {
-                    $dosen->kelompokKeahlian()->attach($kk->id);
-                }
-            }
+            // if ($kelompokKeahlian->isNotEmpty()) {
+            //     $numAssign = fake()->numberBetween(1, min(3, $kelompokKeahlian->count()));
+            //     $assignedKK = $kelompokKeahlian->random($numAssign);
+            //     foreach ($assignedKK as $kk) {
+            //         $dosen->kelompokKeahlian()->attach($kk->id);
+            //     }
+            // }
 
             $kk_dosen = DosenHasKK::factory()->create([
                 'dosen_id' => $dosen->id,
@@ -527,6 +528,7 @@ class UserSeeder extends Seeder
             'nama_lengkap' => 'Admin 2 Telkom University',
             'email_institusi' => 'mardiahresti@telkomuniversity.ac.id',
             'email_pribadi' => 'mardiahresti@gmail.com',
+            'password' => 'CobaIni',
             'is_admin' => 1,
             'is_new' => 0,
             'email_verified_at' => now(),
@@ -538,6 +540,7 @@ class UserSeeder extends Seeder
             'email_institusi' => 'hany@telkomuniversity.ac.id',
             'email_pribadi' => 'lailyhanilhfs@gmail.com',
             'is_admin' => 1,
+            'password' => 'CobaIni',
             'is_new' => 0,
             'email_verified_at' => now(),
         ]);
@@ -547,6 +550,7 @@ class UserSeeder extends Seeder
             'nama_lengkap' => 'Admin Telkom University',
             'email_institusi' => 'admin@telkomuniversity.ac.id',
             'is_admin' => 1,
+            'password' => 'CobaIni',
             'is_new' => 0,
             'email_verified_at' => now(),
         ]);
@@ -557,6 +561,7 @@ class UserSeeder extends Seeder
             'email_institusi' => 'dosen@telkomuniversity.ac.id',
             'is_admin' => 0,
             'is_new' => 0,
+            'password' => 'CobaIni',
             'email_verified_at' => now(),
         ]);
 
@@ -565,6 +570,7 @@ class UserSeeder extends Seeder
             'nama_lengkap' => 'TPA Telkom University',
             'email_institusi' => 'tpa@telkomuniversity.ac.id',
             'is_admin' => 0,
+            'password' => 'CobaIni',
             'is_new' => 0,
             'email_verified_at' => now(),
         ]);

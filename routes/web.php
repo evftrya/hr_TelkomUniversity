@@ -45,6 +45,7 @@ use App\Http\Controllers\TargetKinerjaController;
 use App\Http\Controllers\TargetKinerjaHarianController;
 use App\Http\Controllers\TestingSIMDKController;
 use App\Http\Controllers\WorkPositionController;
+use App\Http\Controllers\BlastEmailController;
 use App\Http\Middleware\CekFlashUser;
 use App\Models\PelaporanPekerjaan;
 use Illuminate\Support\Facades\Auth;
@@ -120,6 +121,8 @@ Route::get('/dashboard', function () {
 //penting di awal
 Route::get('/sendInformation', [AllAboutAuthController::class, 'starterSendToUsers'])->name('send-information')->middleware(['admin:{"is_admin":true|"bagian":"sumber daya manusia"}']);
 
+// routes/web.php
+
 
 Route::group(['prefix' => 'verify-email', 'as' => 'verify-email.'], function () {
     Route::get('/verify-email-view', [AllAboutAuthController::class, 'go_to_verify_page'])->name('view');
@@ -136,6 +139,18 @@ Route::group(['prefix' => 'forget-password', 'as' => 'forget-password.'], functi
 
 Route::middleware(['auth',  CekFlashUser::class])->group(function () {
 
+    Route::group(['prefix' => 'blast-email', 'as' => 'blast-email.'], function () {
+        Route::get('/',              [BlastEmailController::class, 'index'])->name('list');
+        Route::get('/new',           [BlastEmailController::class, 'new'])->name('new');
+        Route::post('/create',       [BlastEmailController::class, 'create'])->name('create');
+        Route::get('/{id}/status',   [BlastEmailController::class, 'status'])->name('status');
+
+        // BARU — aksi kirim & resend
+        Route::post('/{id}/send',    [BlastEmailController::class, 'send'])->name('send');
+        Route::post('/{id}/resend',  [BlastEmailController::class, 'resend'])->name('resend');
+        Route::delete('/{id}',       [BlastEmailController::class, 'destroy'])->name('destroy');
+    });
+    
     Route::get('/profile/', function () {
         return redirect(route('profile.personal-info', ['idUser' => session('account')['id']]));
     });
