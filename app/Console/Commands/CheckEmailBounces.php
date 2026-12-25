@@ -8,13 +8,30 @@ use Throwable;
 
 class CheckEmailBounces extends Command
 {
-    protected $signature = 'app:check-email-bounces';
+    protected $signature = 'app:check-email-bounces
+                            {account? : default atau domain}
+                            {--blast= : ID Email Blast yang diperiksa}';
 
     protected $description = 'Memeriksa dan mencocokkan email bounce';
 
     public function handle(): int
     {
-        $accounts = ['default', 'domain'];
+        $accountArgument = $this->argument('account');
+        $blastId = $this->option('blast');
+
+        if (
+            $accountArgument !== null &&
+            !in_array($accountArgument, ['default', 'domain'], true)
+        ) {
+            $this->error('Nama akun IMAP tidak valid.');
+            return self::FAILURE;
+        }
+
+        // Jika dipanggil oleh Job, hanya satu akun yang diperiksa.
+        // Jika dijalankan manual tanpa argumen, periksa kedua akun.
+        $accounts = $accountArgument
+            ? [$accountArgument]
+            : ['default', 'domain'];
 
         $bounceSenders = [
             'mailer-daemon@googlemail.com',
@@ -51,31 +68,26 @@ class CheckEmailBounces extends Command
                     foreach ($messages as $message) {
                         try {
                             $header = $message->getHeader();
+                            $rawHeader = $header
+                                ? ($header->raw ?? '')
+                                : '';
 
-                            $rawHeader = '';
-
-                            if ($header) {
-                                $rawHeader = $header->raw ?? '';
-                            }
-
-                            // Ambil Message-ID email asli dari In-Reply-To.
                             $inReplyTo = $this->getHeaderValue(
                                 $rawHeader,
                                 'In-Reply-To'
                             );
 
-                            // Ambil alamat penerima yang gagal.
                             $failedRecipients = $this->getHeaderValue(
                                 $rawHeader,
                                 'X-Failed-Recipients'
                             );
 
-                            // Baca isi email bounce.
                             $body = $message->getTextBody();
 
                             if (empty($body)) {
-                                $body = $message->getHTMLBody();
-                                $body = strip_tags($body ?? '');
+                                $body = strip_tags(
+                                    $message->getHTMLBody() ?? ''
+                                );
                             }
 
                             if (
@@ -83,7 +95,6 @@ class CheckEmailBounces extends Command
                                 method_exists($message, 'parseBody')
                             ) {
                                 $message->parseBody();
-
                                 $body = $message->getTextBody();
 
                                 if (empty($body)) {
@@ -101,37 +112,26 @@ class CheckEmailBounces extends Command
                                 $failedRecipients
                             );
 
-                            if (empty($messageIds)) {
+                            if (empty($messageIds) || empty($emails)) {
                                 $this->warn(
-                                    'In-Reply-To tidak ditemukan. Bounce dilewati.'
+                                    'Header pencocokan bounce tidak lengkap. Email dilewati.'
                                 );
 
-                                $message->setFlag('Seen');
-                                continue;
-                            }
-
-                            if (empty($emails)) {
-                                $this->warn(
-                                    'X-Failed-Recipients tidak ditemukan. Bounce dilewati.'
-                                );
-
-                                $message->setFlag('Seen');
+                                // Jangan tandai Seen agar bisa diperiksa ulang.
                                 continue;
                             }
 
                             $reason = $this->classifyBounceReason($body);
-
                             $updatedCount = 0;
 
                             foreach ($messageIds as $originalMessageId) {
-                                /*
-                                 * Cari hanya blast yang memiliki
-                                 * message_id sesuai dengan email asli.
-                                 *
-                                 * JSON_SEARCH membatasi pencarian ke
-                                 * properti message_id di dalam recipients.
-                                 */
-                                $blasts = Blast_Email::query()
+                                $query = Blast_Email::query();
+
+                                if ($blastId) {
+                                    $query->where('id', $blastId);
+                                }
+
+                                $blasts = $query
                                     ->whereRaw(
                                         "JSON_SEARCH(
                                             recipients,
@@ -145,12 +145,13 @@ class CheckEmailBounces extends Command
                                     ->get();
 
                                 foreach ($blasts as $blast) {
-                                    $recipients = $blast->recipients ?? [];
-
-                                    foreach ($recipients as $recipient) {
-                                        $storedMessageId = $this->normalizeMessageId(
-                                            $recipient['message_id'] ?? null
-                                        );
+                                    foreach (
+                                        $blast->recipients ?? [] as $recipient
+                                    ) {
+                                        $storedMessageId =
+                                            $this->normalizeMessageId(
+                                                $recipient['message_id'] ?? null
+                                            );
 
                                         $recipientEmail = strtolower(
                                             trim($recipient['email'] ?? '')
@@ -158,28 +159,31 @@ class CheckEmailBounces extends Command
 
                                         $recipientId = $recipient['id'] ?? null;
 
-                                        // Cocokkan Message-ID dan email penerima.
                                         if (
                                             $storedMessageId !== $originalMessageId ||
-                                            !in_array(
-                                                $recipientEmail,
-                                                $emails,
-                                                true
-                                            ) ||
+                                            !in_array($recipientEmail, $emails, true) ||
                                             !$recipientId
                                         ) {
                                             continue;
                                         }
 
-                                        // Jangan proses ulang penerima yang sudah bounced.
                                         if (
-                                            ($recipient['delivery_status'] ?? null) === 'bounced'
+                                            ($recipient['delivery_status'] ?? null)
+                                            === 'bounced'
                                         ) {
                                             continue;
                                         }
 
-                                        // Hanya ubah penerima yang memang sudah dikirim.
-                                        if (($recipient['status'] ?? null) !== 'sent') {
+                                        // SMTP sudah berhasil, status masih sending.
+                                        // Tetap menerima status sent untuk kompatibilitas
+                                        // dengan pengiriman lama.
+                                        if (
+                                            !in_array(
+                                                $recipient['status'] ?? '',
+                                                ['sending', 'sent'],
+                                                true
+                                            )
+                                        ) {
                                             continue;
                                         }
 
@@ -200,29 +204,25 @@ class CheckEmailBounces extends Command
                                             "BOUNCE TERKONFIRMASI: {$recipientEmail}"
                                         );
 
-                                        $this->line(
-                                            "Alasan: {$reason}"
-                                        );
-
-                                        $this->line(
-                                            "Blast ID: {$blast->id}"
-                                        );
+                                        $this->line("Alasan: {$reason}");
+                                        $this->line("Blast ID: {$blast->id}");
                                     }
                                 }
                             }
 
-                            if ($updatedCount === 0) {
-                                $this->comment(
-                                    'Tidak ditemukan penerima yang cocok atau sudah pernah diproses.'
-                                );
-                            } else {
+                            if ($updatedCount > 0) {
                                 $this->info(
                                     "Berhasil memperbarui {$updatedCount} penerima."
                                 );
+                            } else {
+                                $this->comment(
+                                    'Tidak ditemukan penerima yang cocok atau sudah diproses.'
+                                );
                             }
 
-                            // Tandai selesai diperiksa agar tidak diproses berulang.
-                            $message->setFlag('Seen');
+                            if ($updatedCount > 0 || !$blastId) {
+                                $message->setFlag('Seen');
+                            }
 
                         } catch (Throwable $e) {
                             $this->error(
@@ -252,15 +252,49 @@ class CheckEmailBounces extends Command
             }
         }
 
+        /*
+         * Setelah pemeriksaan selesai, semua penerima yang masih
+         * berstatus sending pada blast ini dianggap lolos pemeriksaan
+         * bounce saat ini.
+         *
+         * Penerima yang sudah bounced tidak akan disentuh.
+         */
+        if ($blastId) {
+            $blast = Blast_Email::find($blastId);
+
+            if ($blast) {
+                $recipients = $blast->recipients ?? [];
+                $verifiedCount = 0;
+
+                foreach ($recipients as &$recipient) {
+                    if (($recipient['status'] ?? null) !== 'sending') {
+                        continue;
+                    }
+
+                    $recipient['status'] = 'sent';
+                    $recipient['delivery_status'] = 'checked';
+                    $recipient['error_message'] = null;
+
+                    $verifiedCount++;
+                }
+
+                unset($recipient);
+
+                $blast->recipients = $recipients;
+                $blast->saveProgress();
+
+                $this->info(
+                    "Pemeriksaan selesai. {$verifiedCount} penerima lolos pemeriksaan bounce."
+                );
+            }
+        }
+
         $this->newLine();
         $this->info('Pemeriksaan bounce selesai.');
 
         return self::SUCCESS;
     }
 
-    /**
-     * Membaca nilai header email.
-     */
     private function getHeaderValue(
         $rawHeader,
         string $headerName
@@ -270,20 +304,17 @@ class CheckEmailBounces extends Command
         }
 
         $pattern = '/^' . preg_quote($headerName, '/') .
-            ':\s*(.+(?:\r?\n[ \t].+)*)/im';
+            ':\\s*(.+(?:\\r?\\n[ \\t].+)*)/im';
 
         if (!preg_match($pattern, $rawHeader, $matches)) {
             return '';
         }
 
         return trim(
-            preg_replace('/\r?\n[ \t]+/', ' ', $matches[1])
+            preg_replace('/\\r?\\n[ \\t]+/', ' ', $matches[1])
         );
     }
 
-    /**
-     * Mengambil satu atau beberapa Message-ID dari In-Reply-To.
-     */
     private function extractMessageIds(string $value): array
     {
         if ($value === '') {
@@ -295,7 +326,7 @@ class CheckEmailBounces extends Command
         $ids = $matches[1] ?? [];
 
         if (empty($ids)) {
-            $ids = preg_split('/[\s,]+/', trim($value));
+            $ids = preg_split('/[\\s,]+/', trim($value));
         }
 
         return array_values(array_unique(array_filter(
@@ -306,9 +337,6 @@ class CheckEmailBounces extends Command
         )));
     }
 
-    /**
-     * Mengambil alamat email dari X-Failed-Recipients.
-     */
     private function extractEmails(string $value): array
     {
         if ($value === '') {
@@ -316,7 +344,7 @@ class CheckEmailBounces extends Command
         }
 
         preg_match_all(
-            '/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/',
+            '/[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}/',
             $value,
             $matches
         );
@@ -327,9 +355,6 @@ class CheckEmailBounces extends Command
         )));
     }
 
-    /**
-     * Menyamakan format Message-ID.
-     */
     private function normalizeMessageId(?string $messageId): string
     {
         if (!$messageId) {
@@ -337,20 +362,16 @@ class CheckEmailBounces extends Command
         }
 
         return strtolower(
-            trim(trim($messageId), " \t\n\r\0\x0B<>")
+            trim(trim($messageId), " \\t\\n\\r\\0\\x0B<>")
         );
     }
 
-    /**
-     * Mengklasifikasikan alasan email gagal dikirim.
-     */
     private function classifyBounceReason(string $body): string
     {
         $body = strtolower($body);
 
-        // Alamat email tidak ditemukan.
         if (
-            preg_match('/\b5\.1\.1\b/', $body) ||
+            preg_match('/\\b5\\.1\\.1\\b/', $body) ||
             str_contains($body, 'user unknown') ||
             str_contains($body, 'mailbox not found') ||
             str_contains($body, 'address not found') ||
@@ -360,9 +381,8 @@ class CheckEmailBounces extends Command
             return 'Email tidak ditemukan';
         }
 
-        // Kotak masuk penerima penuh.
         if (
-            preg_match('/\b5\.2\.2\b/', $body) ||
+            preg_match('/\\b5\\.2\\.2\\b/', $body) ||
             str_contains($body, 'mailbox full') ||
             str_contains($body, 'quota exceeded') ||
             str_contains($body, 'over quota')
@@ -370,9 +390,8 @@ class CheckEmailBounces extends Command
             return 'Kotak masuk penerima penuh';
         }
 
-        // Kegagalan sementara.
         if (
-            preg_match('/\b4\.\d+\.\d+\b/', $body) ||
+            preg_match('/\\b4\\.\\d+\\.\\d+\\b/', $body) ||
             str_contains($body, 'temporarily unavailable') ||
             str_contains($body, 'temporary failure') ||
             str_contains($body, 'try again later') ||
@@ -381,9 +400,8 @@ class CheckEmailBounces extends Command
             return 'Pengiriman ditolak sementara';
         }
 
-        // Ditolak karena kebijakan server penerima.
         if (
-            preg_match('/\b5\.7\.\d+\b/', $body) ||
+            preg_match('/\\b5\\.7\\.\\d+\\b/', $body) ||
             str_contains($body, 'message rejected') ||
             str_contains($body, 'policy reasons')
         ) {

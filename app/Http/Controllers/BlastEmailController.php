@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\CheckBlastBounces;
 use App\Models\Blast_Email;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -10,7 +11,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use App\Jobs\CheckBlastBounces;
 
 class BlastEmailController extends Controller
 {
@@ -291,14 +291,13 @@ class BlastEmailController extends Controller
 
     // ============ STATUS ============
 
-    
     public function status($idBlast)
     {
         try {
             $blast = Blast_Email::findOrFail($idBlast);
         } catch (\Exception $e) {
             return response()->json([
-                'error' => 'Data Email Blast Tidak Ditemukan!.'
+                'error' => 'Data Email Blast Tidak Ditemukan!.',
             ], 404);
         }
 
@@ -320,7 +319,6 @@ class BlastEmailController extends Controller
                 ->values(),
         ]);
     }
-
 
     // ============ VALIDATION ============
 
@@ -467,6 +465,8 @@ class BlastEmailController extends Controller
 
     // ============ INTERNAL: KIRIM ============
 
+    // ============ INTERNAL: KIRIM ============
+
     protected function sendAll(Blast_Email $blast): void
     {
         @set_time_limit(0);
@@ -492,7 +492,27 @@ class BlastEmailController extends Controller
             }
         }
 
+        // Simpan seluruh hasil pengiriman SMTP.
+        // Penerima yang berhasil SMTP masih berstatus sending.
         $blast->saveProgress();
+
+        // Tentukan akun Gmail sesuai pengirim.
+        $accountName = $blast->from_key === 'MAIL_DOMAIN_2'
+            ? 'domain'
+            : 'default';
+
+        // Jadwalkan pengecekan bounce 10 detik setelah transaksi selesai.
+        $hasRecipientsToCheck = collect($blast->recipients ?? [])
+            ->contains(fn ($r) => ($r['status'] ?? null) === 'sending');
+
+        if ($hasRecipientsToCheck) {
+            CheckBlastBounces::dispatch(
+                (string) $blast->id,
+                $accountName
+            )
+                ->delay(now()->addSeconds(2))
+                ->afterCommit();
+        }
     }
 
     protected function sendOne(Blast_Email $blast, array $rec): void
@@ -501,70 +521,96 @@ class BlastEmailController extends Controller
 
         $blast->patchRecipientInMemory($id, [
             'status' => 'sending',
+            'delivery_status' => 'pending',
             'attempts' => ($rec['attempts'] ?? 0) + 1,
         ]);
 
         try {
             $vars = $rec['variables'] ?? [];
-            $subject = $this->renderTemplate($blast->subject, $vars);
-            $userBody = $this->renderTemplate($blast->body, $vars);
 
-            // Gabungkan body dengan template
-            $finalBody = $this->wrapWithTemplate($userBody, $subject);
+            $subject = $this->renderTemplate(
+                $blast->subject,
+                $vars
+            );
 
-            // ==============================================================
-            // LOGIKA PEMILIHAN PENGIRIM (DEFAULT vs DOMAIN)
-            // ==============================================================
+            $userBody = $this->renderTemplate(
+                $blast->body,
+                $vars
+            );
 
-            $mailerName = null; // null = pakai default mailer dari config
-            $fromAddress = $blast->from_email; // default: pakai email dari form
-            // dd($blast->from_key);
+            $finalBody = $this->wrapWithTemplate($userBody);
+
+            // Pemilihan akun pengirim.
+            $mailerName = null;
+            $fromAddress = $blast->from_email;
+
             if ($blast->from_key === 'MAIL_DOMAIN_2') {
-                // Jika form memilih 'domain', pakai konfigurasi SMTP domain
-                // (Pastikan 'domain_smtp' sudah didaftarkan di config/mail.php)
                 $mailerName = 'domain_smtp';
                 $fromAddress = env('MAIL_DOMAIN_FROM_ADDRESS');
             }
 
-            // Eksekusi Pengiriman
-            // Jika $mailerName null, Laravel otomatis pakai config default
-            $mailer = $mailerName ? Mail::mailer($mailerName) : Mail::mailer();
+            $mailer = $mailerName
+                ? Mail::mailer($mailerName)
+                : Mail::mailer();
 
-            $sentMessage = $mailer->html($finalBody, function ($msg) use ($blast, $rec, $subject, $fromAddress) {
-                $msg->from($fromAddress)
-                    ->to($rec['email'])
-                    ->subject($subject);
+            // Kirim email melalui SMTP.
+            $sentMessage = $mailer->html(
+                $finalBody,
+                function ($msg) use (
+                    $blast,
+                    $rec,
+                    $subject,
+                    $fromAddress
+                ) {
+                    $msg->from($fromAddress)
+                        ->to($rec['email'])
+                        ->subject($subject);
 
-                // Attachment tetap gunakan kode kamu yang sekarang.
-                if ($blast->attachment_type === 'file' && $blast->attachment_path) {
-                    $disk = Storage::disk('local');
+                    // Lampiran tetap menggunakan mekanisme lama.
+                    if (
+                        $blast->attachment_type === 'file' &&
+                        $blast->attachment_path
+                    ) {
+                        $disk = Storage::disk('local');
 
-                    if ($disk->exists($blast->attachment_path)) {
-                        $msg->attach($disk->path($blast->attachment_path), [
-                            'as' => $blast->attachment_name,
-                            'mime' => $blast->attachment_mime ?? $disk->mimeType($blast->attachment_path),
-                        ]);
+                        if ($disk->exists($blast->attachment_path)) {
+                            $msg->attach(
+                                $disk->path($blast->attachment_path),
+                                [
+                                    'as' => $blast->attachment_name,
+                                    'mime' => $blast->attachment_mime
+                                        ?? $disk->mimeType($blast->attachment_path),
+                                ]
+                            );
+                        }
                     }
                 }
-            });
+            );
 
             $messageId = $sentMessage
                 ?->getSymfonySentMessage()
                 ->getMessageId();
 
-            // dd('berhasil');
+            // SMTP berhasil, tetapi belum dinyatakan terkirim final.
+            // Tunggu verifikasi bounce.
             $blast->patchRecipientInMemory($id, [
-                'status' => 'sent',
+                'status' => 'sending',
                 'delivery_status' => 'pending',
                 'message_id' => $messageId,
                 'error_message' => null,
                 'sent_at' => now()->toIso8601String(),
             ]);
-        } catch (\Exception $e) {
-            // dd('gagal');
+
+        } catch (\Throwable $e) {
+            // Pengiriman SMTP benar-benar gagal.
             $blast->patchRecipientInMemory($id, [
                 'status' => 'failed',
-                'error_message' => mb_substr($e->getMessage(), 0, 1000),
+                'delivery_status' => 'failed',
+                'error_message' => mb_substr(
+                    $e->getMessage(),
+                    0,
+                    1000
+                ),
             ]);
         }
     }
@@ -591,7 +637,7 @@ class BlastEmailController extends Controller
     ): bool {
         $blast = Blast_Email::find($blastId);
 
-        if (!$blast) {
+        if (! $blast) {
             return false;
         }
 
@@ -640,9 +686,9 @@ class BlastEmailController extends Controller
             return response()->json(['ok' => false, 'message' => 'Unauthorized'], 401);
         }
 
-        $email   = $request->input('recipient');
+        $email = $request->input('recipient');
         $blastId = (int) $request->input('blast_id');
-        $reason  = $request->input('error', 'Email tujuan tidak ditemukan (bounce).');
+        $reason = $request->input('error', 'Email tujuan tidak ditemukan (bounce).');
 
         if (! $email || ! $blastId) {
             return response()->json(['ok' => false, 'message' => 'Payload tidak lengkap'], 422);
@@ -652,8 +698,6 @@ class BlastEmailController extends Controller
 
         return response()->json(['ok' => true, 'updated' => $updated]);
     }
-
-
 
     protected function formatAttachment(Blast_Email $b): array
     {

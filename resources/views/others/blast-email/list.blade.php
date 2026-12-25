@@ -997,7 +997,7 @@
 
         async function refreshBlastStatuses() {
             for (const blast of BLASTS) {
-                if (!['sent', 'partial', 'failed'].includes(blast.status)) {
+                if (!['sending', 'sent', 'partial', 'failed'].includes(blast.status)) {
                     continue;
                 }
 
@@ -1027,6 +1027,15 @@
 
                     if (data.summary) {
                         blast.summary = data.summary;
+                        blast.status = data.summary.status;
+                        blast.sentCount = data.summary.sent;
+                        blast.failedCount = data.summary.failed;
+                        blast.totalRecipients = data.summary.total;
+                        blast.canResend = data.summary.can_resend;
+
+                        blast.hasPendingOrFailed = blast.recipients.some(
+                            r => r.status !== 'sent'
+                        );
                     }
 
                 } catch (error) {
