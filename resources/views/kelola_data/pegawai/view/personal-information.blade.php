@@ -22,17 +22,19 @@
             <section class="lg:col-span-1 min-h-full">
                 <div
                     class="rounded-2xl border min-h-full border-gray-200 bg-white p-6 shadow-md dark:border-gray-800 dark:bg-gray-900">
-                    <div class="flex items-start gap-4">
+                    <div class="flex items-center  gap-4">
                         <div
                             class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white ring-2 ring-white dark:ring-gray-900">
                             <div class="flex h-full w-full items-center justify-center text-2xl font-semibold">TA</div>
                         </div>
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex justify-center">
                             <h2 class="truncate font-semibold text-gray-900 dark:text-gray-100">
                                 {{ $user['nama_lengkap'] }}</h2>
-                            <p class="truncate text-gray-500 dark:text-gray-400">Tirex Alfred, S.T., M.T.</p>
+                            {{-- <p class="truncate text-gray-500 dark:text-gray-400">Tirex Alfred, S.T., M.T.</p> --}}
                         </div>
                     </div>
+                    {{-- <div class="border-l border-gray-300 h-8"></div> --}}
+                     <div class="w-full h-px bg-slate-200 my-6"></div>
 
                     <dl class="mt-8 space-y-4">
                         <div class="flex items-start justify-between gap-4">

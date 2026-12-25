@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Jobs\CheckBlastBounces;
 
 class BlastEmailController extends Controller
 {
@@ -48,19 +50,17 @@ class BlastEmailController extends Controller
         return view('others.blast-email.list', compact('blasts'));
     }
 
-
-
     public function new()
     {
         // Format user sesuai yang dibutuhkan HTML:
         //   { id, name, email_institusi, email_pribadi, units: [] }
         $users = User::all()->sortBy('name')->values()->map(function ($u) {
             return [
-                'id'              => $u->id,
-                'name'            => $u->name,
+                'id' => $u->id,
+                'name' => $u->name,
                 'email_institusi' => $u->email ?? '',
-                'email_pribadi'   => $u->email_pribadi ?? '',
-                'units'           => method_exists($u, 'units')
+                'email_pribadi' => $u->email_pribadi ?? '',
+                'units' => method_exists($u, 'units')
                     ? $u->units->pluck('name')->toArray()
                     : (is_array($u->units ?? null) ? $u->units : []),
             ];
@@ -76,7 +76,7 @@ class BlastEmailController extends Controller
         return $this->CekReview($route, '1L2', 'MELIHAT DATA BLAST EMAIL');
     }
 
-        /** Ambil wrapper (header+footer) dari file. */
+    /** Ambil wrapper (header+footer) dari file. */
     protected function getEmailWrapper(): string
     {
         static $wrapper = null;
@@ -125,20 +125,20 @@ class BlastEmailController extends Controller
             }
 
             // ---- Parse JSON fields (bisa datang sebagai string dari hidden input) ----
-            $variables        = $this->decodeJsonField($validated['variables'] ?? null);
-            $variableHeaders  = $this->decodeJsonField($validated['variable_headers'] ?? null);
+            $variables = $this->decodeJsonField($validated['variables'] ?? null);
+            $variableHeaders = $this->decodeJsonField($validated['variable_headers'] ?? null);
             $userEmailTargets = $this->decodeJsonField($validated['user_email_targets'] ?? null);
 
             // ---- Buat blast ----
             $blast = Blast_Email::create(array_merge($validated, $attachment, [
-                'variables'           => $variables ?: null,
-                'variable_headers'    => $variableHeaders ?: null,
-                'user_email_targets'  => $userEmailTargets ?: [],
+                'variables' => $variables ?: null,
+                'variable_headers' => $variableHeaders ?: null,
+                'user_email_targets' => $userEmailTargets ?: [],
                 'internal_email_type' => $validated['internal_email_type'] ?? 'institusi',
-                'custom_default'      => $validated['custom_default'] ?? 'institusi',
-                'has_excel'           => ! empty($variables),
-                'created_by'          => $request->user()?->id,
-                'status'              => 'draft',
+                'custom_default' => $validated['custom_default'] ?? 'institusi',
+                'has_excel' => ! empty($variables),
+                'created_by' => $request->user()?->id,
+                'status' => 'draft',
             ]));
 
             $blast->initRecipients();
@@ -291,169 +291,179 @@ class BlastEmailController extends Controller
 
     // ============ STATUS ============
 
+    
     public function status($idBlast)
     {
         try {
             $blast = Blast_Email::findOrFail($idBlast);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Data Email Blast Tidak Ditemukan!.'], 404);
+            return response()->json([
+                'error' => 'Data Email Blast Tidak Ditemukan!.'
+            ], 404);
         }
 
         return response()->json([
             'id' => $blast->id,
             'summary' => $blast->summary(),
-            'recipients' => collect($blast->recipients ?? [])->map(fn ($r) => [
-                'id' => $r['id'],
-                'email' => $r['email'],
-                'name' => $r['name'] ?? null,
-                'status' => $r['status'],
-                'attempts' => $r['attempts'] ?? 0,
-                'error_message' => $r['error_message'] ?? null,
-                'sent_at' => $r['sent_at'] ?? null,
-            ])->values(),
+
+            'recipients' => collect($blast->recipients ?? [])
+                ->map(fn ($r) => [
+                    'id' => $r['id'],
+                    'email' => $r['email'],
+                    'name' => $r['name'] ?? null,
+                    'status' => $r['status'],
+                    'delivery_status' => $r['delivery_status'] ?? 'pending',
+                    'attempts' => $r['attempts'] ?? 0,
+                    'error_message' => $r['error_message'] ?? null,
+                    'sent_at' => $r['sent_at'] ?? null,
+                ])
+                ->values(),
         ]);
     }
+
 
     // ============ VALIDATION ============
 
     public function validation($request, $id = null)
-{
-    $id = $id == null ? ',null' : ','.$id;
+    {
+        $id = $id == null ? ',null' : ','.$id;
 
-    return [[
-        'from_key'   => ['required', 'string', 'max:50'],
-        'from_email' => ['required', 'email', 'max:255'],
-        'recipient_type' => ['required', 'in:internal,external,both'],
+        return [[
+            'from_key' => ['required', 'string', 'max:50'],
+            'from_email' => ['required', 'email', 'max:255'],
+            'recipient_type' => ['required', 'in:internal,external,both'],
 
-        'internal_email_type' => ['nullable', 'in:institusi,pribadi,custom'],
-        'custom_default'      => ['nullable', 'in:institusi,pribadi'],
-        'user_email_targets'  => ['nullable'],
+            'internal_email_type' => ['nullable', 'in:institusi,pribadi,custom'],
+            'custom_default' => ['nullable', 'in:institusi,pribadi'],
+            'user_email_targets' => ['nullable'],
 
-        'user_ids'         => ['nullable', 'array'],
-        'user_ids.*'       => ['exists:users,id'],  // ← 'uuid' DIHAPUS
+            'user_ids' => ['nullable', 'array'],
+            'user_ids.*' => ['exists:users,id'],  // ← 'uuid' DIHAPUS
 
-        'external_emails'   => ['nullable', 'array'],
-        'external_emails.*' => ['email', 'max:255'],
+            'external_emails' => ['nullable', 'array'],
+            'external_emails.*' => ['email', 'max:255'],
 
-        'has_excel'        => ['nullable', 'boolean'],
-        'sheet_name'       => ['nullable', 'string', 'max:100'],
-        'variable_headers' => ['nullable'],
-        'variables'        => ['nullable'],
+            'has_excel' => ['nullable', 'boolean'],
+            'sheet_name' => ['nullable', 'string', 'max:100'],
+            'variable_headers' => ['nullable'],
+            'variables' => ['nullable'],
 
-        'subject' => ['required', 'string', 'max:180'],
-        'body'    => ['required', 'string'],
+            'subject' => ['required', 'string', 'max:180'],
+            'body' => ['required', 'string'],
 
-        'attachment_type' => ['required', 'in:none,url,file'],
-        'attachment_url'  => ['nullable', 'required_if:attachment_type,url', 'url', 'max:2048'],
-        'attachment_file' => ['nullable', 'required_if:attachment_type,file', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'attachment_type' => ['required', 'in:none,url,file'],
+            'attachment_url' => ['nullable', 'required_if:attachment_type,url', 'url', 'max:2048'],
+            'attachment_file' => ['nullable', 'required_if:attachment_type,file', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
 
-        'action' => ['nullable', 'in:draft,send'],
-    ], [
-        'required' => ':attribute wajib diisi.',
-        'string'   => ':attribute harus berupa text.',
-        'max'      => ':attribute maksimal :max karakter.',
-        'email'    => ':attribute harus berupa alamat email yang valid.',
-        'url'      => ':attribute harus berupa URL yang valid.',
-        'in'       => ':attribute tidak valid.',
-        'array'    => ':attribute harus berupa array.',
-        'boolean'  => ':attribute harus bernilai benar/salah.',
-        'file'     => ':attribute harus berupa file.',
-        'mimes'    => ':attribute harus berformat: :values.',
-        'exists'   => ':attribute belum terdaftar atau tidak ditemukan',
-        'required_if' => ':attribute wajib diisi.',
+            'action' => ['nullable', 'in:draft,send'],
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'string' => ':attribute harus berupa text.',
+            'max' => ':attribute maksimal :max karakter.',
+            'email' => ':attribute harus berupa alamat email yang valid.',
+            'url' => ':attribute harus berupa URL yang valid.',
+            'in' => ':attribute tidak valid.',
+            'array' => ':attribute harus berupa array.',
+            'boolean' => ':attribute harus bernilai benar/salah.',
+            'file' => ':attribute harus berupa file.',
+            'mimes' => ':attribute harus berformat: :values.',
+            'exists' => ':attribute belum terdaftar atau tidak ditemukan',
+            'required_if' => ':attribute wajib diisi.',
 
-        'recipient_type.required'     => 'Tipe Penerima wajib dipilih.',
-        'recipient_type.in'           => 'Tipe Penerima tidak valid.',
-        'internal_email_type.in'      => 'Jenis email internal tidak valid.',
-        'custom_default.in'           => 'Default email tujuan tidak valid.',
-        'user_ids.*.exists'           => 'User internal yang dipilih belum terdaftar atau tidak ditemukan.',
-        'external_emails.*.email'     => 'Format :attribute tidak valid.',
-        'subject.required'            => 'Subjek email wajib diisi.',
-        'body.required'               => 'Isi pesan wajib diisi.',
-        'attachment_url.required_if'  => 'Link lampiran wajib diisi saat tipe lampiran Link.',
-        'attachment_url.url'          => 'Link lampiran harus berupa URL yang valid.',
-        'attachment_file.required_if' => 'File lampiran wajib diupload saat tipe lampiran File.',
-        'attachment_file.max'         => 'Ukuran file maksimal 5 MB.',
-        'attachment_file.mimes'       => 'Format file tidak valid. Gunakan PDF, DOC/DOCX, JPG, atau PNG.',
-    ], [
-        'from_key'           => 'Pengirim',
-        'from_email'         => 'Email Pengirim',
-        'recipient_type'     => 'Tipe Penerima',
-        'internal_email_type'=> 'Jenis Email Internal',
-        'custom_default'     => 'Default Email Tujuan',
-        'user_email_targets' => 'Target Email Per User',
-        'user_ids'           => 'User Internal',
-        'external_emails'    => 'Email External',
-        'sheet_name'         => 'Nama Sheet',
-        'variable_headers'   => 'Header Variabel',
-        'variables'          => 'Data Variabel',
-        'subject'            => 'Subjek Email',
-        'body'               => 'Isi Pesan',
-        'attachment_type'    => 'Tipe Lampiran',
-        'attachment_url'     => 'Link Lampiran',
-        'attachment_file'    => 'File Lampiran',
-    ]];
-}
+            'recipient_type.required' => 'Tipe Penerima wajib dipilih.',
+            'recipient_type.in' => 'Tipe Penerima tidak valid.',
+            'internal_email_type.in' => 'Jenis email internal tidak valid.',
+            'custom_default.in' => 'Default email tujuan tidak valid.',
+            'user_ids.*.exists' => 'User internal yang dipilih belum terdaftar atau tidak ditemukan.',
+            'external_emails.*.email' => 'Format :attribute tidak valid.',
+            'subject.required' => 'Subjek email wajib diisi.',
+            'body.required' => 'Isi pesan wajib diisi.',
+            'attachment_url.required_if' => 'Link lampiran wajib diisi saat tipe lampiran Link.',
+            'attachment_url.url' => 'Link lampiran harus berupa URL yang valid.',
+            'attachment_file.required_if' => 'File lampiran wajib diupload saat tipe lampiran File.',
+            'attachment_file.max' => 'Ukuran file maksimal 5 MB.',
+            'attachment_file.mimes' => 'Format file tidak valid. Gunakan PDF, DOC/DOCX, JPG, atau PNG.',
+        ], [
+            'from_key' => 'Pengirim',
+            'from_email' => 'Email Pengirim',
+            'recipient_type' => 'Tipe Penerima',
+            'internal_email_type' => 'Jenis Email Internal',
+            'custom_default' => 'Default Email Tujuan',
+            'user_email_targets' => 'Target Email Per User',
+            'user_ids' => 'User Internal',
+            'external_emails' => 'Email External',
+            'sheet_name' => 'Nama Sheet',
+            'variable_headers' => 'Header Variabel',
+            'variables' => 'Data Variabel',
+            'subject' => 'Subjek Email',
+            'body' => 'Isi Pesan',
+            'attachment_type' => 'Tipe Lampiran',
+            'attachment_url' => 'Link Lampiran',
+            'attachment_file' => 'File Lampiran',
+        ]];
+    }
 
     protected function validateConditional(array $data): void
-{
-    // === 1. Kalau pakai Excel: valid kalau ada kolom "email" ===
-    $variables = $this->decodeJsonField($data['variables'] ?? null);
-    if (!empty($variables)) {
-        $headers = array_map('strtolower', $this->decodeJsonField($data['variable_headers'] ?? null));
-        if (!in_array('email', $headers, true)) {
+    {
+        // === 1. Kalau pakai Excel: valid kalau ada kolom "email" ===
+        $variables = $this->decodeJsonField($data['variables'] ?? null);
+        if (! empty($variables)) {
+            $headers = array_map('strtolower', $this->decodeJsonField($data['variable_headers'] ?? null));
+            if (! in_array('email', $headers, true)) {
+                throw ValidationException::withMessages([
+                    'variables' => 'File Excel wajib memiliki kolom "email" sebagai identitas penerima.',
+                ]);
+            }
+
+            return; // Excel valid → skip cek manual
+        }
+
+        // === 2. Manual: minimal ada 1 penerima valid ===
+        $externalEmails = $data['external_emails'] ?? [];
+        $userIds = $data['user_ids'] ?? [];
+        $internalEmailType = $data['internal_email_type'] ?? 'institusi';
+        $customDefault = $data['custom_default'] ?? 'institusi';
+        $userEmailTargets = $this->decodeJsonField($data['user_email_targets'] ?? null);
+
+        $hasExternal = ! empty($externalEmails);
+        $hasInternal = false;
+
+        if (! empty($userIds)) {
+            $users = User::whereIn('id', $userIds)->get(['id', 'email', 'email_pribadi']);
+
+            if ($internalEmailType === 'institusi') {
+                $hasInternal = $users->contains(fn ($u) => ! empty($u->email));
+            } elseif ($internalEmailType === 'pribadi') {
+                $hasInternal = $users->contains(fn ($u) => ! empty($u->email_pribadi));
+            } else {
+                // custom — cek per user target
+                $hasInternal = $users->contains(function ($u) use ($userEmailTargets, $customDefault) {
+                    $target = $userEmailTargets[$u->id] ?? $customDefault;
+
+                    return $target === 'institusi' ? ! empty($u->email) : ! empty($u->email_pribadi);
+                });
+            }
+
+            // Error spesifik kalau user dipilih tapi tidak ada email target
+            if (! $hasInternal) {
+                $label = match ($internalEmailType) {
+                    'pribadi' => 'pribadi',
+                    'custom' => 'institusi/pribadi sesuai pilihan',
+                    default => 'institusi',
+                };
+                throw ValidationException::withMessages([
+                    'user_ids' => "Tidak ada user terpilih yang punya email {$label}.",
+                ]);
+            }
+        }
+
+        // Matrix: minimal 1 penerima (external atau internal)
+        if (! $hasExternal && ! $hasInternal) {
             throw ValidationException::withMessages([
-                'variables' => 'File Excel wajib memiliki kolom "email" sebagai identitas penerima.',
+                'recipients' => 'Minimal pilih satu penerima (external atau internal).',
             ]);
         }
-        return; // Excel valid → skip cek manual
     }
-
-    // === 2. Manual: minimal ada 1 penerima valid ===
-    $externalEmails    = $data['external_emails'] ?? [];
-    $userIds           = $data['user_ids'] ?? [];
-    $internalEmailType = $data['internal_email_type'] ?? 'institusi';
-    $customDefault     = $data['custom_default'] ?? 'institusi';
-    $userEmailTargets  = $this->decodeJsonField($data['user_email_targets'] ?? null);
-
-    $hasExternal = !empty($externalEmails);
-    $hasInternal = false;
-
-    if (!empty($userIds)) {
-        $users = User::whereIn('id', $userIds)->get(['id', 'email', 'email_pribadi']);
-
-        if ($internalEmailType === 'institusi') {
-            $hasInternal = $users->contains(fn($u) => !empty($u->email));
-        } elseif ($internalEmailType === 'pribadi') {
-            $hasInternal = $users->contains(fn($u) => !empty($u->email_pribadi));
-        } else {
-            // custom — cek per user target
-            $hasInternal = $users->contains(function ($u) use ($userEmailTargets, $customDefault) {
-                $target = $userEmailTargets[$u->id] ?? $customDefault;
-                return $target === 'institusi' ? !empty($u->email) : !empty($u->email_pribadi);
-            });
-        }
-
-        // Error spesifik kalau user dipilih tapi tidak ada email target
-        if (!$hasInternal) {
-            $label = match ($internalEmailType) {
-                'pribadi' => 'pribadi',
-                'custom'  => 'institusi/pribadi sesuai pilihan',
-                default   => 'institusi',
-            };
-            throw ValidationException::withMessages([
-                'user_ids' => "Tidak ada user terpilih yang punya email {$label}.",
-            ]);
-        }
-    }
-
-    // Matrix: minimal 1 penerima (external atau internal)
-    if (!$hasExternal && !$hasInternal) {
-        throw ValidationException::withMessages([
-            'recipients' => 'Minimal pilih satu penerima (external atau internal).',
-        ]);
-    }
-}
 
     // ============ INTERNAL: KIRIM ============
 
@@ -485,7 +495,7 @@ class BlastEmailController extends Controller
         $blast->saveProgress();
     }
 
-            protected function sendOne(Blast_Email $blast, array $rec): void
+    protected function sendOne(Blast_Email $blast, array $rec): void
     {
         $id = (int) $rec['id'];
 
@@ -520,19 +530,33 @@ class BlastEmailController extends Controller
             // Jika $mailerName null, Laravel otomatis pakai config default
             $mailer = $mailerName ? Mail::mailer($mailerName) : Mail::mailer();
 
-            $mailer->html($finalBody, function ($msg) use ($blast, $rec, $subject, $fromAddress) {
+            $sentMessage = $mailer->html($finalBody, function ($msg) use ($blast, $rec, $subject, $fromAddress) {
                 $msg->from($fromAddress)
                     ->to($rec['email'])
                     ->subject($subject);
 
+                // Attachment tetap gunakan kode kamu yang sekarang.
                 if ($blast->attachment_type === 'file' && $blast->attachment_path) {
-                    $msg->attachFromStorageDisk('local', $blast->attachment_path, $blast->attachment_name);
+                    $disk = Storage::disk('local');
+
+                    if ($disk->exists($blast->attachment_path)) {
+                        $msg->attach($disk->path($blast->attachment_path), [
+                            'as' => $blast->attachment_name,
+                            'mime' => $blast->attachment_mime ?? $disk->mimeType($blast->attachment_path),
+                        ]);
+                    }
                 }
             });
+
+            $messageId = $sentMessage
+                ?->getSymfonySentMessage()
+                ->getMessageId();
 
             // dd('berhasil');
             $blast->patchRecipientInMemory($id, [
                 'status' => 'sent',
+                'delivery_status' => 'pending',
+                'message_id' => $messageId,
                 'error_message' => null,
                 'sent_at' => now()->toIso8601String(),
             ]);
@@ -558,6 +582,78 @@ class BlastEmailController extends Controller
     }
 
     // ============ HELPERS ============
+
+    public function markRecipientBounced(
+        int $blastId,
+        string $email,
+        string $reason = 'Email tujuan tidak ditemukan (bounce).',
+        ?string $messageId = null
+    ): bool {
+        $blast = Blast_Email::find($blastId);
+
+        if (!$blast) {
+            return false;
+        }
+
+        $recipients = $blast->recipients ?? [];
+        $updated = false;
+
+        foreach ($recipients as &$rec) {
+
+            $emailMatch = strcasecmp(
+                $rec['email'] ?? '',
+                $email
+            ) === 0;
+
+            $messageMatch = $messageId
+                && ($rec['message_id'] ?? '') === $messageId;
+
+            if (
+                ($emailMatch || $messageMatch)
+                && ($rec['status'] ?? '') === 'sent'
+            ) {
+                $rec['status'] = 'failed';
+                $rec['delivery_status'] = 'bounced';
+                $rec['error_message'] = mb_substr($reason, 0, 1000);
+
+                $updated = true;
+            }
+        }
+
+        unset($rec);
+
+        if ($updated) {
+            $blast->recipients = $recipients;
+            $blast->saveProgress();
+        }
+
+        return $updated;
+    }
+
+    // app/Http/Controllers/EmailBounceWebhookController.php
+    // Di BlastEmailController.php
+    public function bounceWebhook(Request $request)
+    {
+        // Cek token sederhana kalau belum pakai signature provider
+        $expectedToken = config('services.email_webhook.secret');
+        if ($expectedToken && $request->header('X-Webhook-Token') !== $expectedToken) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $email   = $request->input('recipient');
+        $blastId = (int) $request->input('blast_id');
+        $reason  = $request->input('error', 'Email tujuan tidak ditemukan (bounce).');
+
+        if (! $email || ! $blastId) {
+            return response()->json(['ok' => false, 'message' => 'Payload tidak lengkap'], 422);
+        }
+
+        $updated = $this->markRecipientBounced($blastId, $email, $reason);
+
+        return response()->json(['ok' => true, 'updated' => $updated]);
+    }
+
+
 
     protected function formatAttachment(Blast_Email $b): array
     {

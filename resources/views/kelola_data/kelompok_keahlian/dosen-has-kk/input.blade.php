@@ -44,7 +44,7 @@
 
                         {{-- Contoh implementasi loop jika data dikirim dari controller --}}
                         @forelse ($sub_kk as $sub)
-                            <option value="{{ $sub->id }}" {{ old('sub_kk_id') == $sub->id ? 'selected' : '' }}>
+                            <option value="{{ $sub->id }}" {{ $sub->id==old('sub_kk_id', request('sub_kk_id')) ? 'Selected' : '' }}>
                                 {{ $sub->nama.' - '.$sub->KK->kode }}
                             </option>
                         @empty

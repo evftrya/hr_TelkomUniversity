@@ -13,6 +13,11 @@
                                 route('blast-email.list'),
                                 'fa-solid fa-clock-rotate-left',
                             ],
+                            [
+                                'Send Account Information To New User',
+                                route('send-information'),
+                                'fa-solid fa-envelope-circle-check',
+                            ],
                         ],
                     ],
                 ];

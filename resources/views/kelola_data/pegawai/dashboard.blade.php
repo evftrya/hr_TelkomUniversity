@@ -13,7 +13,8 @@
 @endsection
 
 @section('page-name')
-    <div class="flex flex-col md:flex-row items-center gap-[11.749480247497559px] self-stretch px-1 pt-[14.686850547790527px] pb-[13.952507972717285px]">
+    <div
+        class="flex flex-col md:flex-row items-center gap-[11.749480247497559px] self-stretch px-1 pt-[14.686850547790527px] pb-[13.952507972717285px]">
         <div class="flex w-full flex-col gap-[2.9373700618743896px] grow">
             <div class="flex items-center gap-[5.874740123748779px] self-stretch">
                 <span class="font-medium text-2xl leading-[20.56159019470215px] text-[#101828]">
@@ -31,7 +32,8 @@
     <div class="flex flex-col gap-6 w-full max-w-100 pb-8">
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-indigo-50 rounded-xl p-6 shadow-sm border border-indigo-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+            <div
+                class="bg-indigo-50 rounded-xl p-6 shadow-sm border border-indigo-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-indigo-700 text-sm font-medium">Total Pegawai</p>
@@ -44,12 +46,14 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud" href="{{ route('manage.pegawai.list', ['destination' => 'Semua', 'aktif' => 'Active']) }}"
-                   class="block bg-blue-50 rounded-xl p-6 shadow-sm border border-blue-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+                <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud"
+                    href="{{ route('manage.pegawai.list', ['destination' => 'Semua', 'aktif' => 'Active']) }}"
+                    class="block bg-blue-50 rounded-xl p-6 shadow-sm border border-blue-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-blue-700 text-sm font-medium">Pegawai Aktif</p>
-                            <h3 class="text-3xl font-bold text-blue-900 mt-2">{{ $stats['active'] ?? 0 }} <span class="text-lg font-semibold text-blue-700">(12%)</span></h3>
+                            <h3 class="text-3xl font-bold text-blue-900 mt-2">{{ $stats['active'] ?? 0 }} <span
+                                    class="text-lg font-semibold text-blue-700">(12%)</span></h3>
                         </div>
                         <div class="bg-blue-100 p-3 rounded-xl border border-blue-200 flex items-center justify-center">
                             <i class="fas fa-user-check text-2xl text-blue-600"></i>
@@ -57,12 +61,14 @@
                     </div>
                 </a>
 
-                <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud" href="{{ route('manage.pegawai.list', ['destination' => 'Semua', 'aktif' => 'Nonactive']) }}"
-                   class="block bg-slate-50 rounded-xl p-6 shadow-sm border border-slate-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+                <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud"
+                    href="{{ route('manage.pegawai.list', ['destination' => 'Semua', 'aktif' => 'Nonactive']) }}"
+                    class="block bg-slate-50 rounded-xl p-6 shadow-sm border border-slate-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-slate-700 text-sm font-medium">Pegawai Tidak Aktif</p>
-                            <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ $stats['non-active'] ?? 0 }} <span class="text-lg font-semibold text-slate-700">(30%)</span></h3>
+                            <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ $stats['non-active'] ?? 0 }} <span
+                                    class="text-lg font-semibold text-slate-700">(30%)</span></h3>
                         </div>
                         <div class="bg-slate-100 p-3 rounded-xl border border-slate-200 flex items-center justify-center">
                             <i class="fas fa-user-xmark text-2xl text-slate-600"></i>
@@ -73,8 +79,9 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud" href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'tipe' => 'Dosen']) }}"
-               class="block bg-emerald-50 rounded-xl p-6 shadow-sm border border-emerald-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud"
+                href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'tipe' => 'Dosen']) }}"
+                class="block bg-emerald-50 rounded-xl p-6 shadow-sm border border-emerald-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-emerald-700 text-sm font-medium">Dosen</p>
@@ -86,8 +93,9 @@
                 </div>
             </a>
 
-            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud" href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'tipe' => 'TPA']) }}"
-               class="block bg-purple-50 rounded-xl p-6 shadow-sm border border-purple-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud"
+                href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'tipe' => 'TPA']) }}"
+                class="block bg-purple-50 rounded-xl p-6 shadow-sm border border-purple-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-purple-700 text-sm font-medium truncate" title="Tenaga Pendukung Akademik">TPA</p>
@@ -99,7 +107,8 @@
                 </div>
             </a>
 
-            <div class="bg-amber-50 rounded-xl p-6 shadow-sm border border-amber-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+            <div
+                class="bg-amber-50 rounded-xl p-6 shadow-sm border border-amber-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-amber-700 text-sm font-medium">Jumlah Admin</p>
@@ -111,8 +120,9 @@
                 </div>
             </div>
 
-            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud" href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'nip' => 'Belum dipetakan klik untuk set']) }}"
-               class="block bg-rose-50 rounded-xl p-6 shadow-sm border border-rose-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+            <a title="Klik untuk mengarahkan ke daftar karyawan yang dimaksud"
+                href="{{ route('manage.pegawai.list', ['destination' => 'Active', 'nip' => 'Belum dipetakan klik untuk set']) }}"
+                class="block bg-rose-50 rounded-xl p-6 shadow-sm border border-rose-200 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-rose-700 text-sm font-medium">Belum Input NIP</p>
@@ -128,15 +138,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-2">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                 <h3 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Distribusi Status Pegawai</h3>
-                <div class="flex justify-center">
-                    <canvas id="statusChart" height="240" style="max-height: 240px;"></canvas>
+                <div class="flex justify-center relative" style="height: 280px;">
+                    <canvas id="statusChart"></canvas>
                 </div>
             </div>
 
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                 <h3 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Distribusi Jenis Kelamin</h3>
-                <div class="flex justify-center">
-                    <canvas id="genderChart" height="240" style="max-height: 240px;"></canvas>
+                <div class="flex justify-center relative" style="height: 280px;">
+                    <canvas id="genderChart"></canvas>
                 </div>
             </div>
         </div>
@@ -152,11 +162,16 @@
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50">
                         <tr>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Nama</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Tipe</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Email</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Tanggal Bergabung</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Nama
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Tipe
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Email
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Tanggal Bergabung</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Status
+                            </th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
@@ -166,7 +181,8 @@
                                     <div class="text-sm font-semibold text-slate-900">{{ $employee->nama_lengkap }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                    <span
+                                        class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
                                         {{ $employee->tipe_pegawai == 'Dosen' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-purple-100 text-purple-800 border border-purple-200' }}">
                                         {{ $employee->tipe_pegawai }}
                                     </span>
@@ -178,7 +194,8 @@
                                     {{ \Carbon\Carbon::parse($employee->tgl_bergabung)->format('d M Y') }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                    <span
+                                        class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
                                         {{ $employee->is_active ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-800 border border-slate-200' }}">
                                         {{ $employee->is_active ? 'Aktif' : 'Tidak Aktif' }}
                                     </span>
@@ -209,11 +226,16 @@
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50">
                         <tr>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Nama</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Umur</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Email</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Tanggal Bergabung</th>
-                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Nama
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Umur
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Email
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Tanggal Bergabung</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Status</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
@@ -223,7 +245,8 @@
                                     <div class="text-sm font-semibold text-slate-900">{{ $employee->nama_lengkap }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                    <span
+                                        class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
                                         {{ $employee->tipe_pegawai == 'Dosen' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-purple-100 text-purple-800 border border-purple-200' }}">
                                         {{ $employee->tipe_pegawai }}
                                     </span>
@@ -235,7 +258,8 @@
                                     {{ \Carbon\Carbon::parse($employee->tgl_bergabung)->format('d M Y') }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                    <span
+                                        class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
                                         {{ $employee->is_active ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-800 border border-slate-200' }}">
                                         {{ $employee->is_active ? 'Aktif' : 'Tidak Aktif' }}
                                     </span>
@@ -256,70 +280,106 @@
     </div>
 @endsection
 
-@section('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+@push('script-under-base')
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script> --}}
     <script>
-        // Set default font family for charts to match Tailwind
-        Chart.defaults.font.family = "'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-        Chart.defaults.color = '#64748b'; // slate-500
+        document.addEventListener('DOMContentLoaded', function() {
 
-        // Status Pegawai Chart
-        const statusCtx = document.getElementById('statusChart').getContext('2d');
-        new Chart(statusCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Dosen', 'TPA'],
-                datasets: [{
-                    data: [{{ $stats['dosen'] ?? 0 }}, {{ $stats['tpa'] ?? 0 }}],
-                    backgroundColor: ['#10b981', '#8b5cf6'], // emerald-500, purple-500
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                cutout: '70%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 20,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
+            // Pastikan Chart.js berhasil dimuat
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js belum berhasil dimuat!');
+                return;
+            }
+
+            Chart.defaults.font.family =
+                "'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+            Chart.defaults.color = '#64748b';
+            // =====================================
+            // DISTRIBUSI STATUS PEGAWAI
+            // =====================================
+
+            const statusCanvas = document.getElementById('statusChart');
+
+            if (statusCanvas) {
+                new Chart(statusCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Dosen', 'TPA'],
+                        datasets: [{
+                            data: [
+                                {{ $stats['dosen'] ?? 0 }},
+                                {{ $stats['tpa'] ?? 0 }}
+                            ],
+                            backgroundColor: [
+                                '#10b981',
+                                '#8b5cf6'
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            }
                         }
                     }
-                }
+                });
             }
-        });
 
-        // Gender Chart
-        const genderCtx = document.getElementById('genderChart').getContext('2d');
-        new Chart(genderCtx, {
-            type: 'pie',
-            data: {
-                labels: ['Laki-laki', 'Perempuan'],
-                datasets: [{
-                    data: [{{ $stats['male'] ?? 0 }}, {{ $stats['female'] ?? 0 }}],
-                    backgroundColor: ['#3b82f6', '#ec4899'], // blue-500, pink-500
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 20,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
+            // =====================================
+            // DISTRIBUSI JENIS KELAMIN
+            // =====================================
+
+            const genderCanvas = document.getElementById('genderChart');
+
+            if (genderCanvas) {
+                new Chart(genderCanvas, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Laki-laki', 'Perempuan'],
+                        datasets: [{
+                            data: [
+                                {{ $stats['male'] ?? 0 }},
+                                {{ $stats['female'] ?? 0 }}
+                            ],
+                            backgroundColor: [
+                                '#3b82f6',
+                                '#ec4899'
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            }
                         }
                     }
-                }
+                });
             }
+
         });
     </script>
-@endsection
+@endpush

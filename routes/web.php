@@ -52,6 +52,53 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+// use Webklex\PHPIMAP\ClientManager;
+use Webklex\IMAP\Facades\Client;
+
+Route::get('/test-imap', function () {
+
+    $results = [];
+
+    foreach (['default', 'domain'] as $account) {
+
+        try {
+            $client = Client::account($account);
+
+            $client->connect();
+
+            $folders = $client->getFolders();
+
+            $results[$account] = [
+                'success' => true,
+                'host' => $client->getConfig()->get('host'),
+                'folders' => $folders->pluck('name')->values(),
+            ];
+
+            $client->disconnect();
+
+        } catch (\Throwable $e) {
+
+            $errors = [];
+            $current = $e;
+
+            while ($current) {
+                $errors[] = [
+                    'exception' => get_class($current),
+                    'message' => $current->getMessage(),
+                ];
+
+                $current = $current->getPrevious();
+            }
+
+            $results[$account] = [
+                'success' => false,
+                'errors' => $errors,
+            ];
+        }
+    }
+
+    return response()->json($results);
+});
 
 Route::post('/testing/{kode}/{nama_fitur}', [TestingSIMDKController::class, 'submit_review'])->name('testing');
 
@@ -149,8 +196,8 @@ Route::middleware(['auth',  CekFlashUser::class])->group(function () {
         Route::post('/{id}/send',    [BlastEmailController::class, 'send'])->name('send');
         Route::post('/{id}/resend',  [BlastEmailController::class, 'resend'])->name('resend');
         Route::delete('/{id}',       [BlastEmailController::class, 'destroy'])->name('destroy');
-    });
-    
+    })->middleware(['admin:{"is_admin":true|"bagian":"sumber daya manusia"}']);
+
     Route::get('/profile/', function () {
         return redirect(route('profile.personal-info', ['idUser' => session('account')['id']]));
     });

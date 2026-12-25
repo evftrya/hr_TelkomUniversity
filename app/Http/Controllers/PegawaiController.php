@@ -233,7 +233,7 @@ class PegawaiController extends Controller
                 $this->MakeLog('User Menambah data '.$this->aksi, ['data' => $user]);
 
                 $route = redirect(route('manage.pegawai.view.personal-info', ['idUser' => $user['id']]))
-                    ->with('success', 'Data pegawai berhasil disimpan!');
+                    ->with('success', 'Data pegawai berhasil disimpan! Jangan lupa mengirimkan informasi akun kepada pegawai yang bersangkutan melalui menu Blast Email → Send Account Information To New User.');
 
                 return $this->CekReview($route, '1T2', 'MENAMBAH DATA PEGAWAI');
 
