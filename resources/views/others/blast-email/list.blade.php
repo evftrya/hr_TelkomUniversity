@@ -314,7 +314,7 @@
                 <h1 class="text-[15px] font-bold leading-tight tracking-tight">Email Blast</h1>
                 <p class="text-[12.5px] text-slate-500 mt-0.5 leading-tight">Riwayat pengiriman &amp; kirim ulang</p>
             </div>
-            <a href="#" class="eb-btn eb-btn-dark eb-btn-sm">
+            <a href="{{ route('blast-email.new') }}" class="eb-btn eb-btn-dark eb-btn-sm">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                 </svg>
@@ -481,6 +481,55 @@
         </div>
     </div>
 
+    {{-- ============ MODAL EDIT EMAIL PENERIMA ============ --}}
+    <div class="fixed inset-0 z-[110] flex items-center justify-center p-5 bg-slate-900/50" id="editEmailModal" hidden>
+        <div class="eb-modal-card">
+            <div class="px-6 pt-6 pb-5">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 border-2 border-blue-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </div>
+                <h3 class="text-[15px] font-bold text-center mb-1.5">Edit Email Penerima</h3>
+                <p class="text-[12.5px] text-slate-500 text-center mb-4" id="editEmailTarget">—</p>
+
+                <div class="mb-2">
+                    <div class="text-[11.5px] text-slate-400 line-through break-all mb-1" id="editEmailOld">—</div>
+                    <input type="email" id="editEmailInput"
+                        class="w-full px-3 py-2 text-[13px] bg-white border border-slate-300 rounded-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                        placeholder="Email baru…">
+                </div>
+
+                <div class="flex justify-end gap-2 mt-5">
+                    <button type="button" class="eb-btn eb-btn-light" data-close-edit-email>Batal</button>
+                    <button type="button" class="eb-btn eb-btn-dark" id="btnSaveEditEmail">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ============ MODAL KONFIRMASI RESEND ============ --}}
+    <div class="fixed inset-0 z-[120] flex items-center justify-center p-5 bg-slate-900/60" id="resendConfirmModal"
+        hidden>
+        <div class="eb-modal-card">
+            <div class="px-6 pt-6 pb-5">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 border-2 border-blue-200">
+                    ✉</div>
+                <h3 class="text-[15px] font-bold text-center mb-1.5">Kirim Ulang Sekarang?</h3>
+                <p class="text-[13px] text-slate-600 text-center mb-1.5">Email sudah diubah menjadi:</p>
+                <p class="text-[13.5px] text-slate-900 font-semibold text-center mb-5 break-all" id="rcEmail">—</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="eb-btn eb-btn-light" data-close-rc>Nanti Saja</button>
+                    <button type="button" class="eb-btn eb-btn-dark" id="btnConfirmResendSingle">Ya, Kirim
+                        Ulang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Hidden form: resend (action di-set dinamis per blast) --}}
     <form id="form-resend" method="POST" data-base-url="{{ route('blast-email.resend', ['id' => '__ID__']) }}"
         style="display:none">
@@ -488,18 +537,266 @@
         <input type="hidden" name="mode" id="resendMode">
     </form>
 
+
     {{-- Hidden form: destroy (action di-set dinamis per blast) --}}
     <form id="form-destroy" method="POST" data-base-url="{{ route('blast-email.destroy', ['id' => '__ID__']) }}"
         style="display:none">
         @csrf
         @method('DELETE')
     </form>
+
+    {{-- ============ MODAL EDIT EMAIL GAGAL ============ --}}
+    <div id="editFailedModal" class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-slate-900/50" hidden>
+        <div class="w-[min(720px,100%)] bg-white rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Edit Email Penerima Gagal</h3>
+                    <p class="text-[12.5px] text-slate-500 mt-0.5" id="efSubject">—</p>
+                </div>
+                <button type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none"
+                    onclick="closeEditFailedModal()">×</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1">
+                <div id="efLoading" class="text-center py-8 text-slate-500 text-[13px]">Memuat penerima…</div>
+                <div id="efEmpty" class="text-center py-8 text-slate-500 text-[13px]" hidden>
+                    Tidak ada penerima yang gagal.
+                </div>
+                <div id="efList" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ============ MODAL KONFIRMASI RESEND ============ --}}
+    <div id="resendConfirmModal" class="fixed inset-0 z-[110] flex items-center justify-center p-5 bg-slate-900/60"
+        hidden>
+        <div class="w-[min(420px,100%)] bg-white rounded-xl shadow-2xl overflow-hidden">
+            <div class="px-6 pt-6 pb-5">
+                <div
+                    class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mx-auto mb-3.5 border-2 border-blue-200">
+                    ✉</div>
+                <h3 class="text-base font-bold text-center mb-1.5">Kirim Ulang Sekarang?</h3>
+                <p class="text-[13.5px] text-slate-600 text-center mb-1.5">
+                    Email sudah diubah menjadi:
+                </p>
+                <p class="text-[13.5px] text-slate-900 font-semibold text-center mb-5 break-all" id="rcEmail">—</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="closeResendConfirm()">Nanti Saja</button>
+                    <button type="button" class="btn btn-primary" id="rcYesBtn">
+                        Ya, Kirim Ulang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('script-base')
     @include('kelola_data.pegawai.js.alert-success-from-controller')
     <script>
+        /* ========================================================
+           EDIT EMAIL PENERIMA GAGAL + RESEND PER-ITEM
+           ======================================================== */
+        let efCurrentBlastId = null;
+        let efPendingResend = null; // { blastId, recipientId, email }
+
+        const EF_CSRF = '{{ csrf_token() }}';
+
+        async function openEditFailedModal(blastId, subject) {
+            efCurrentBlastId = blastId;
+            document.getElementById('efSubject').textContent = subject || '';
+            document.getElementById('efLoading').hidden = false;
+            document.getElementById('efEmpty').hidden = true;
+            document.getElementById('efList').innerHTML = '';
+            document.getElementById('editFailedModal').hidden = false;
+
+            try {
+                const res = await fetch(`/blast-email/${blastId}/status`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await res.json();
+                const failed = (data.recipients || []).filter(r =>
+                    r.status === 'failed' || r.delivery_status === 'bounced'
+                );
+
+                document.getElementById('efLoading').hidden = true;
+
+                if (!failed.length) {
+                    document.getElementById('efEmpty').hidden = false;
+                    return;
+                }
+
+                document.getElementById('efList').innerHTML = failed.map(r => `
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50" data-row="${r.id}">
+                <div class="flex items-start justify-between gap-3 mb-2">
+                    <div class="text-[13px] font-semibold text-slate-900">
+                        ${escapeHtml(r.name || '(tanpa nama)')}
+                    </div>
+                    <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-red-100 text-red-700 border border-red-200">
+                        ${escapeHtml(r.delivery_status === 'bounced' ? 'Bounced' : 'Failed')}
+                    </span>
+                </div>
+                ${r.error_message
+                    ? `<div class="text-[12px] text-red-600 mb-2.5">${escapeHtml(r.error_message)}</div>`
+                    : ''}
+                <div class="flex gap-2 items-center flex-wrap">
+                    <div class="text-[11.5px] text-slate-400 line-through break-all">
+                        ${escapeHtml(r.email)}
+                    </div>
+                    <span class="text-slate-400 text-xs">→</span>
+                    <input type="email"
+                           class="field-input flex-1 min-w-[220px] text-[13px]"
+                           data-input-email
+                           value="${escapeHtml(r.email)}"
+                           placeholder="Email baru…">
+                    <button type="button"
+                            class="btn btn-primary btn-sm"
+                            data-save-btn>
+                        Simpan
+                    </button>
+                </div>
+            </div>
+        `).join('');
+            } catch (err) {
+                document.getElementById('efLoading').hidden = true;
+                document.getElementById('efList').innerHTML =
+                    `<div class="text-red-600 text-[13px]">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function closeEditFailedModal() {
+            document.getElementById('editFailedModal').hidden = true;
+            efCurrentBlastId = null;
+        }
+
+        /* Delegated click untuk tombol Simpan di dalam modal */
+        document.getElementById('efList').addEventListener('click', async (e) => {
+            const saveBtn = e.target.closest('[data-save-btn]');
+            if (!saveBtn) return;
+
+            const row = saveBtn.closest('[data-row]');
+            const recipientId = parseInt(row.dataset.row, 10);
+            const emailInput = row.querySelector('[data-input-email]');
+            const newEmail = emailInput.value.trim();
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(newEmail)) {
+                emailInput.classList.add('!border-red-500');
+                emailInput.focus();
+                setTimeout(() => emailInput.classList.remove('!border-red-500'), 2000);
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Menyimpan…';
+
+            try {
+                const res = await fetch(`/blast-email/${efCurrentBlastId}/edit-recipient`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': EF_CSRF,
+                    },
+                    body: JSON.stringify({
+                        recipient_id: recipientId,
+                        email: newEmail
+                    }),
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.message || 'Gagal menyimpan.');
+                }
+
+                // Sukses simpan — sembunyikan row, tampilkan popup konfirmasi resend
+                row.style.opacity = '0.5';
+                row.querySelector('[data-save-btn]').textContent = 'Tersimpan ✓';
+
+                efPendingResend = {
+                    blastId: efCurrentBlastId,
+                    recipientId: recipientId,
+                    email: data.email,
+                };
+
+                document.getElementById('rcEmail').textContent = data.email;
+                document.getElementById('resendConfirmModal').hidden = false;
+
+            } catch (err) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Simpan';
+                alert('Gagal: ' + err.message);
+            }
+        });
+
+        function closeResendConfirm() {
+            document.getElementById('resendConfirmModal').hidden = true;
+            efPendingResend = null;
+
+            // Refresh daftar di modal supaya row yang sudah diedit hilang
+            if (efCurrentBlastId) {
+                openEditFailedModal(efCurrentBlastId, document.getElementById('efSubject').textContent);
+            }
+        }
+
+        document.getElementById('rcYesBtn').addEventListener('click', async () => {
+            if (!efPendingResend) return;
+
+            const btn = document.getElementById('rcYesBtn');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim…';
+
+            try {
+                const res = await fetch(`/blast-email/${efPendingResend.blastId}/resend-single`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': EF_CSRF,
+                    },
+                    body: JSON.stringify({
+                        recipient_id: efPendingResend.recipientId
+                    }),
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.message || 'Gagal kirim ulang.');
+
+                document.getElementById('resendConfirmModal').hidden = true;
+                efPendingResend = null;
+
+                // Reload halaman supaya status terbaru tampil
+                window.location.reload();
+
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Ya, Kirim Ulang';
+                alert('Gagal kirim ulang: ' + err.message);
+            }
+        });
+
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            } [c]));
+        }
+
+        /* Tutup modal kalau klik area gelap */
+        document.getElementById('editFailedModal').addEventListener('click', e => {
+            if (e.target.id === 'editFailedModal') closeEditFailedModal();
+        });
+    </script>
+    <script>
         const BLASTS = @json($blasts);
+        // const BLASTS = @json($blasts);
+        const ROUTE_EDIT_RECIPIENT  = '{{ route('blast-email.edit-recipient', ['idBlast' => '__ID__']) }}';
+        const ROUTE_RESEND_SINGLE   = '{{ route('blast-email.resend-single',  ['idBlast' => '__ID__']) }}';
 
         const $ = (s, r = document) => r.querySelector(s);
         const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -663,17 +960,17 @@
       ${b.status === 'draft'
         ? `<div class="text-[11.5px] text-slate-400 italic">Belum dikirim · ${b.totalRecipients} penerima</div>`
         : `<div class="h-1 bg-slate-100 rounded-full overflow-hidden flex">
-                 <div class="h-full bg-emerald-500" style="width:${pctSent}%"></div>
-                 <div class="h-full bg-red-500" style="width:${pctFail}%"></div>
-               </div>
-               <div class="flex items-center justify-between mt-1.5 text-[11px]">
-                 <div class="flex items-center gap-2.5 text-slate-500">
-                   <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${c.sent}</span>
-                   <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>${c.failed}</span>
-                   <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>${c.pending}</span>
-                 </div>
-                 <span class="text-slate-500 tabular-nums font-semibold">${pct}%</span>
-               </div>`}
+                         <div class="h-full bg-emerald-500" style="width:${pctSent}%"></div>
+                         <div class="h-full bg-red-500" style="width:${pctFail}%"></div>
+                       </div>
+                       <div class="flex items-center justify-between mt-1.5 text-[11px]">
+                         <div class="flex items-center gap-2.5 text-slate-500">
+                           <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${c.sent}</span>
+                           <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>${c.failed}</span>
+                           <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>${c.pending}</span>
+                         </div>
+                         <span class="text-slate-500 tabular-nums font-semibold">${pct}%</span>
+                       </div>`}
     </button>`;
             }).join('');
 
@@ -825,9 +1122,9 @@
             el.innerHTML = filtered.map(r => {
                 const isBounced = r.delivery_status === 'bounced';
 
-                const meta = isBounced
-                    ? statusMeta.bounced
-                    : (statusMeta[r.status] ?? statusMeta.pending);
+                const meta = isBounced ?
+                    statusMeta.bounced :
+                    (statusMeta[r.status] ?? statusMeta.pending);
 
                 let detail = '';
 
@@ -857,6 +1154,9 @@
                     `;
                 }
 
+                // ★ BARU: tombol edit hanya muncul untuk failed/bounced
+                const canEdit = isBounced || r.status === 'failed';
+
                 return `
                     <div class="flex items-start gap-3 px-5 py-3 border-b border-slate-100 last:border-b-0 hover:bg-slate-50/60 transition">
                         <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[12px] font-bold text-slate-500 shrink-0 mt-0.5">
@@ -881,8 +1181,19 @@
                                 </span>
                             </div>
 
-                            <div class="text-[11.5px] mt-1 leading-snug">
+                            <div class="text-[11.5px] mt-1 leading-snug flex items-center gap-2 flex-wrap">
                                 ${detail}
+                                ${canEdit ? `
+                                    <button type="button"
+                                            class="text-[11.5px] font-semibold text-blue-600 hover:underline"
+                                            data-edit-email
+                                            data-blast-id="${esc(blast.id)}"
+                                            data-recipient-id="${r.id}"
+                                            data-email="${esc(r.email)}"
+                                            data-name="${esc(r.name || '')}">
+                                        Edit email
+                                    </button>
+                                ` : ''}
                             </div>
                         </div>
                     </div>
@@ -1020,9 +1331,8 @@
 
                     blast.recipients = data.recipients.map(r => ({
                         ...r,
-                        sentAt: r.sent_at
-                            ? new Date(r.sent_at).toLocaleString('id-ID')
-                            : null
+                        sentAt: r.sent_at ?
+                            new Date(r.sent_at).toLocaleString('id-ID') : null
                     }));
 
                     if (data.summary) {
@@ -1056,5 +1366,149 @@
         // Jalankan juga saat halaman pertama kali dibuka
         refreshBlastStatuses();
 
+        /* ── EDIT EMAIL PENERIMA + RESEND SINGLE ─── */
+        const _CSRF = document.querySelector('meta[name="csrf-token"]')?.content ||
+            @json(csrf_token());
+
+        let _editCtx = null; // { blastId, recipientId }
+        let _rcCtx = null; // { blastId, recipientId, email }
+
+        function openEditEmailModal(blastId, recipientId, oldEmail, name) {
+            _editCtx = {
+                blastId: String(blastId),
+                recipientId: parseInt(recipientId, 10)
+            };
+            document.getElementById('editEmailOld').textContent = oldEmail;
+            document.getElementById('editEmailInput').value = oldEmail;
+            document.getElementById('editEmailTarget').textContent = name ? `untuk: ${name}` : '';
+            document.getElementById('editEmailModal').hidden = false;
+            setTimeout(() => document.getElementById('editEmailInput').select(), 50);
+        }
+
+        function closeEditEmailModal() {
+            document.getElementById('editEmailModal').hidden = true;
+            _editCtx = null;
+        }
+
+        async function saveEditEmail() {
+            if (!_editCtx) return;
+
+            const newEmail = document.getElementById('editEmailInput').value.trim();
+            const input = document.getElementById('editEmailInput');
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(newEmail)) {
+                input.classList.add('!border-red-500');
+                input.focus();
+                setTimeout(() => input.classList.remove('!border-red-500'), 1800);
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveEditEmail');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan…';
+
+            try {
+                const res = await fetch(ROUTE_EDIT_RECIPIENT.replace('__ID__', encodeURIComponent(_editCtx.blastId)), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': _CSRF,
+                        },
+                        body: JSON.stringify({
+                            recipient_id: _editCtx.recipientId,
+                            email: newEmail,
+                        }),
+                    });
+
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.message || 'Gagal menyimpan.');
+
+                // Simpan ctx untuk resend lalu tampilkan konfirmasi
+                _rcCtx = {
+                    blastId: _editCtx.blastId,
+                    recipientId: _editCtx.recipientId,
+                    email: data.email,
+                };
+
+                closeEditEmailModal();
+                document.getElementById('rcEmail').textContent = data.email;
+                document.getElementById('resendConfirmModal').hidden = false;
+
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Simpan';
+                alert('Gagal: ' + err.message);
+            }
+        }
+
+        function closeResendConfirm() {
+            document.getElementById('resendConfirmModal').hidden = true;
+            _rcCtx = null;
+            // Refresh tampilan supaya status terbaru kelihatan
+            refreshBlastStatuses();
+        }
+
+        async function confirmResendSingle() {
+            if (!_rcCtx) return;
+
+            const btn = document.getElementById('btnConfirmResendSingle');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim…';
+
+            try {
+                const res = await fetch(ROUTE_RESEND_SINGLE.replace('__ID__', encodeURIComponent(_rcCtx.blastId)), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': _CSRF,
+                    },
+                    body: JSON.stringify({
+                        recipient_id: _rcCtx.recipientId
+                    }),
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.message || 'Gagal kirim ulang.');
+
+                document.getElementById('resendConfirmModal').hidden = true;
+                _rcCtx = null;
+                refreshBlastStatuses();
+
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Ya, Kirim Ulang';
+                alert('Gagal kirim ulang: ' + err.message);
+            }
+        }
+
+        // Event bindings untuk modal baru
+        document.getElementById('btnSaveEditEmail').addEventListener('click', saveEditEmail);
+        document.getElementById('btnConfirmResendSingle').addEventListener('click', confirmResendSingle);
+        document.querySelectorAll('[data-close-edit-email]').forEach(b => b.onclick = closeEditEmailModal);
+        document.querySelectorAll('[data-close-rc]').forEach(b => b.onclick = closeResendConfirm);
+        document.getElementById('editEmailModal').addEventListener('click', e => {
+            if (e.target.id === 'editEmailModal') closeEditEmailModal();
+        });
+        document.getElementById('resendConfirmModal').addEventListener('click', e => {
+            if (e.target.id === 'resendConfirmModal') closeResendConfirm();
+        });
+        document.getElementById('editEmailInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEditEmail();
+            }
+        });
+        document.getElementById('recipientList').addEventListener('click', e => {
+            const btn = e.target.closest('[data-edit-email]');
+            if (!btn) return;
+            openEditEmailModal(
+                btn.dataset.blastId,
+                parseInt(btn.dataset.recipientId, 10),
+                btn.dataset.email,
+                btn.dataset.name
+            );
+        });
     </script>
 @endsection

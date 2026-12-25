@@ -699,6 +699,159 @@ class BlastEmailController extends Controller
         return response()->json(['ok' => true, 'updated' => $updated]);
     }
 
+        // ============ EDIT RECIPIENT EMAIL ============
+
+    public function editRecipient(Request $request, $idBlast)
+    {
+        try {
+            $blast = Blast_Email::findOrFail($idBlast);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Data Email Blast tidak ditemukan.',
+            ], 404);
+        }
+
+        $recipientId = (int) $request->input('recipient_id');
+        $newEmail    = trim((string) $request->input('email'));
+
+        if (!$recipientId) {
+            return response()->json(['ok' => false, 'message' => 'recipient_id wajib diisi.'], 422);
+        }
+
+        if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['ok' => false, 'message' => 'Format email tidak valid.'], 422);
+        }
+
+        $recipients = $blast->recipients ?? [];
+        $found = false;
+        $oldEmail = null;
+
+        foreach ($recipients as &$rec) {
+            if ((int) ($rec['id'] ?? 0) === $recipientId) {
+                $oldEmail = $rec['email'] ?? null;
+                $rec['email']            = $newEmail;
+                $rec['status']           = 'pending';
+                $rec['delivery_status']  = 'pending';
+                $rec['error_message']    = null;
+                $rec['attempts']         = 0;
+                $rec['message_id']       = null;
+                $rec['sent_at']          = null;
+                $found = true;
+                break;
+            }
+        }
+        unset($rec);
+
+        if (!$found) {
+            return response()->json(['ok' => false, 'message' => 'Penerima tidak ditemukan.'], 404);
+        }
+
+        $blast->recipients = $recipients;
+        $blast->saveProgress();
+
+        $this->MakeLog('User Mengedit Email Penerima ' . $this->aksi, [
+            'blast_id'     => $blast->id,
+            'recipient_id' => $recipientId,
+            'old_email'    => $oldEmail,
+            'new_email'    => $newEmail,
+        ]);
+
+        return response()->json([
+            'ok'           => true,
+            'email'        => $newEmail,
+            'recipient_id' => $recipientId,
+        ]);
+    }
+
+    // ============ RESEND SINGLE RECIPIENT ============
+
+    public function resendSingle(Request $request, $idBlast)
+    {
+        try {
+            $blast = Blast_Email::findOrFail($idBlast);
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Data Email Blast tidak ditemukan.',
+            ], 404);
+        }
+
+        $recipientId = (int) $request->input('recipient_id');
+        if (!$recipientId) {
+            return response()->json(['ok' => false, 'message' => 'recipient_id wajib diisi.'], 422);
+        }
+
+        $recipients = $blast->recipients ?? [];
+        $rec = null;
+        foreach ($recipients as $r) {
+            if ((int) ($r['id'] ?? 0) === $recipientId) {
+                $rec = $r;
+                break;
+            }
+        }
+
+        if (!$rec) {
+            return response()->json(['ok' => false, 'message' => 'Penerima tidak ditemukan.'], 404);
+        }
+
+        if (($rec['status'] ?? '') !== 'pending') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Penerima tidak dalam status pending. Edit email terlebih dahulu.',
+            ], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $blast->status = 'sending';
+            $blast->last_sent_attempt_at = now();
+            $blast->save();
+
+            // Kirim satu penerima saja via method internal yang sudah ada
+            $this->sendOne($blast, $rec);
+
+            $blast->saveProgress();
+
+            $accountName = $blast->from_key === 'MAIL_DOMAIN_2'
+                ? 'domain'
+                : 'default';
+
+            CheckBlastBounces::dispatch(
+                (string) $blast->id,
+                $accountName
+            )
+                ->delay(now()->addSeconds(2))
+                ->afterCommit();
+
+            DB::commit();
+
+            $this->MakeLog('User Mengirim Ulang Penerima ' . $this->aksi, [
+                'blast_id'     => $blast->id,
+                'recipient_id' => $recipientId,
+                'email'        => $rec['email'],
+            ]);
+
+            return response()->json([
+                'ok'    => true,
+                'email' => $rec['email'],
+            ]);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            $this->MakeLog('User Gagal Mengirim Ulang Penerima ' . $this->aksi, [
+                'blast_id' => $blast->id,
+                'alasan'   => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'ok' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
     protected function formatAttachment(Blast_Email $b): array
     {
         return match ($b->attachment_type) {

@@ -196,6 +196,15 @@ Route::middleware(['auth',  CekFlashUser::class])->group(function () {
         Route::post('/{id}/send',    [BlastEmailController::class, 'send'])->name('send');
         Route::post('/{id}/resend',  [BlastEmailController::class, 'resend'])->name('resend');
         Route::delete('/{id}',       [BlastEmailController::class, 'destroy'])->name('destroy');
+
+    
+        Route::post('/blast-email/{idBlast}/edit-recipient',
+            [BlastEmailController::class, 'editRecipient'])
+            ->name('edit-recipient');
+
+        Route::post('/blast-email/{idBlast}/resend-single',
+            [BlastEmailController::class, 'resendSingle'])
+            ->name('resend-single');
     })->middleware(['admin:{"is_admin":true|"bagian":"sumber daya manusia"}']);
 
     Route::get('/profile/', function () {
