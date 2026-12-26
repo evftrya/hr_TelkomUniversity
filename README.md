@@ -247,10 +247,21 @@ SIMDK dikembangkan menggunakan metodologi **Water-Scrum-Fall**, yang menggabungk
 **Achmad Muzakki, S.Kom., M.Kom** · **Dahliar Ananda, S.T., M.T**
 
 
-🏢 Lokasi Penelitian
+### 🏢 Lokasi Penelitian
 
 **Bagian Sumber Daya Manusia — Telkom University Surabaya**
 *Periode: 2025 – 2026*
+
+
+---
+
+## 🔗 Akses Aplikasi
+
+**URL:** [smdk-tus.telu-sby.id](https://smdk-tus.telu-sby.id)
+
+> ⚠️ **Akses Terbatas:** Aplikasi ini ditujukan **khusus untuk keperluan internal Bagian Sumber Daya Manusia Telkom University Surabaya** dan **tidak dapat diakses oleh publik**. Akses hanya diberikan kepada pengguna yang telah memiliki kredensial resmi dari unit SDM.
+
+---
 
 
 ## 📚 Referensi
