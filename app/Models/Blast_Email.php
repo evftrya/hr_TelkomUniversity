@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Blast_Email extends Model
 {
@@ -56,15 +57,18 @@ class Blast_Email extends Model
         });
     }
 
-    public static function getUsers(){
-        $users = User::selectRaw('id, nama_lengkap as name, email_institusi, email_pribadi')->with('jabatan.formasi.bagian')->get();
+    public static function getUsers()
+    {
+        $users = User::selectRaw('id, nama_lengkap as name, email_institusi, email_pribadi')
+            ->with('jabatan.formasi.bagian')
+            ->get();
 
         $data = $users->map(function ($user) {
             return [
-                'id'                => $user->id,
-                'name'              => $user->name,
-                'email_institusi'    => $user->email_institusi,
-                'email_pribadi'      => $user->email_pribadi,
+                'id' => $user->id,
+                'name' => $user->name,
+                'email_institusi' => $user->email_institusi,
+                'email_pribadi' => $user->email_pribadi,
 
                 'units' => $user->jabatan
                     ->map(fn ($jabatan) => $jabatan->formasi?->bagian?->position_name)
@@ -74,92 +78,353 @@ class Blast_Email extends Model
                     ->toArray(),
             ];
         });
+
         return $data->toArray();
     }
 
     // ============ INISIALISASI ============
 
-    /** Bangun array recipients dari input user & Excel. Panggil sekali setelah create. */
+    /**
+     * Bangun array recipients dari input user & Excel.
+     * Panggil sekali setelah create, atau saat re-init.
+     *
+     * Sesuai spec:
+     *  - Internal: email + nama dari DB, kategori eksplisit
+     *  - External: email dari user input, nama kosong, kategori External
+     *  - Cocokkan Excel berdasarkan email (bukan urutan baris)
+     *  - Variabel {nama} internal dari DB (tidak boleh ditimpa Excel)
+     *  - Variabel {nama} external kosong
+     *  - Normalisasi key variabel (case-insensitive, tanpa separator)
+     *  - Perlindungan riwayat: status/attempts/variables lama dipertahankan bila email sama
+     */
     public function initRecipients(): void
     {
         $recipients = [];
         $seq = 0;
+        $emailMap = [];
 
-        // === Prioritas 1: Kalau ada variables (dari upload Excel) → pakai itu ===
-        if (! empty($this->variables) && is_array($this->variables)) {
-            $headers  = array_map('strtolower', $this->variable_headers ?? []);
-            $emailCol = collect($headers)->first(fn ($h) => $h === 'email');
-            $nameCol  = collect($headers)->first(fn ($h) => in_array($h, ['nama', 'name'], true));
+        $normalizeEmail = static function ($email): string {
+            return strtolower(trim((string) $email));
+        };
 
-            foreach ($this->variables as $row) {
-                $rowLower = array_change_key_case($row, CASE_LOWER);
-                $email = trim($rowLower[$emailCol ?? 'email'] ?? '');
-                if (! $email) continue;
+        $normalizeVarKey = static function ($key): string {
+            return strtolower(preg_replace('/[\s_\-]+/', '', trim((string) $key)));
+        };
 
-                $recipients[] = [
-                    'id' => ++$seq,
+        /*
+        |--------------------------------------------------------------------------
+        | Ambil snapshot recipients lama untuk perlindungan riwayat
+        |--------------------------------------------------------------------------
+        */
+        $existingMap = [];
+        $wasEverProcessed = false;
+
+        foreach ($this->recipients ?? [] as $old) {
+            if (!is_array($old)) {
+                continue;
+            }
+            $normEmail = $normalizeEmail($old['email'] ?? '');
+            if ($normEmail !== '') {
+                $existingMap[$normEmail] = $old;
+            }
+            if (($old['status'] ?? 'pending') !== 'pending') {
+                $wasEverProcessed = true;
+            }
+        }
+
+        $addRecipient = function (array $recipient) use (
+            &$recipients,
+            &$emailMap,
+            &$seq,
+            $normalizeEmail
+        ) {
+            $email = trim((string) ($recipient['email'] ?? ''));
+            $normalized = $normalizeEmail($email);
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw ValidationException::withMessages([
+                    'recipients' => "Alamat email tidak valid: {$email}",
+                ]);
+            }
+
+            if (isset($emailMap[$normalized])) {
+                throw ValidationException::withMessages([
+                    'recipients' => "Email {$email} terduplikasi. Satu alamat email hanya boleh digunakan satu kali.",
+                ]);
+            }
+
+            $emailMap[$normalized] = true;
+
+            $recipients[] = array_merge([
+                'id' => ++$seq,
+                'email' => $email,
+                'name' => '',
+                'user_id' => null,
+                'target' => null,
+                'category' => '',
+                'variables' => [],
+                'status' => 'pending',
+                'delivery_status' => 'pending',
+                'attempts' => 0,
+                'error_message' => null,
+                'message_id' => null,
+                'sent_at' => null,
+            ], $recipient, [
+                'id' => $seq,
+                'email' => $email,
+            ]);
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | 1. PENERIMA INTERNAL
+        |--------------------------------------------------------------------------
+        */
+
+        $recipientType = $this->recipient_type ?? 'internal';
+
+        if (in_array($recipientType, ['internal', 'both'], true)) {
+            $userIds = array_values(array_unique(
+                array_map('strval', $this->user_ids ?? [])
+            ));
+
+            $users = User::query()
+                ->whereIn('id', $userIds)
+                ->get();
+
+            $targets = is_array($this->user_email_targets)
+                ? $this->user_email_targets
+                : [];
+
+            foreach ($users as $user) {
+                $emailType = $this->internal_email_type ?? 'institusi';
+
+                if ($emailType === 'custom') {
+                    $emailType = $targets[(string) $user->id]
+                        ?? $this->custom_default
+                        ?? 'institusi';
+                }
+
+                if ($emailType === 'institusi') {
+                    $email = trim((string) ($user->email_institusi ?? ''));
+                    $category = 'Internal (Institusi)';
+                } elseif ($emailType === 'pribadi') {
+                    $email = trim((string) ($user->email_pribadi ?? ''));
+                    $category = 'Internal (Pribadi)';
+                } else {
+                    continue;
+                }
+
+                if ($email === '') {
+                    throw ValidationException::withMessages([
+                        'user_ids' => "Email {$emailType} milik {$user->nama_lengkap} belum tersedia.",
+                    ]);
+                }
+
+                $addRecipient([
                     'email' => $email,
+                    'name' => $user->nama_lengkap ?? '',
+                    'user_id' => $user->id,
+                    'target' => $emailType,
+                    'category' => $category,
+                ]);
+            }
+
+            if (!empty($userIds) && $users->count() !== count($userIds)) {
+                throw ValidationException::withMessages([
+                    'user_ids' => 'Terdapat pengguna yang tidak ditemukan.',
+                ]);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. PENERIMA EXTERNAL
+        |--------------------------------------------------------------------------
+        */
+
+        if (in_array($recipientType, ['external', 'both'], true)) {
+            foreach (($this->external_emails ?? []) as $email) {
+                $email = trim((string) $email);
+
+                if ($email === '') {
+                    continue;
+                }
+
+                $addRecipient([
+                    'email' => $email,
+                    'name' => '',
                     'user_id' => null,
-                    'name' => $rowLower[$nameCol ?? 'nama'] ?? null,
                     'target' => null,
-                    'variables' => $row,
-                    'status' => 'pending',
-                    'attempts' => 0,
-                    'error_message' => null,
-                    'message_id' => null,
-                    'sent_at' => null,
-                ];
+                    'category' => 'External',
+                ]);
             }
         }
-        // === Prioritas 2: Bangun dari user_ids + external_emails ===
-        else {
-            if (in_array($this->recipient_type, ['internal', 'both'], true)) {
-                $users = User::whereIn('id', $this->user_ids ?? [])->get();
-                $type    = $this->internal_email_type ?? 'institusi';
-                $default = $this->custom_default ?? 'institusi';
-                $targets = $this->user_email_targets ?? [];
 
-                foreach ($users as $u) {
-                    $target = match ($type) {
-                        'institusi' => 'institusi',
-                        'pribadi'   => 'pribadi',
-                        'custom'    => $targets[$u->id] ?? $default,
-                        default     => 'institusi',
-                    };
+        if (empty($recipients)) {
+            throw ValidationException::withMessages([
+                'recipients' => 'Minimal harus ada satu penerima email.',
+            ]);
+        }
 
-                    if ($target === 'institusi' && ! empty($u->email)) {
-                        $recipients[] = [
-                            'id' => ++$seq, 'email' => $u->email, 'user_id' => $u->id,
-                            'name' => $u->name, 'target' => 'institusi',
-                            'variables' => null, 'status' => 'pending', 'attempts' => 0,
-                            'error_message' => null, 'message_id' => null, 'sent_at' => null,
-                        ];
-                    } elseif ($target === 'pribadi' && ! empty($u->email_pribadi)) {
-                        $recipients[] = [
-                            'id' => ++$seq, 'email' => $u->email_pribadi, 'user_id' => $u->id,
-                            'name' => $u->name, 'target' => 'pribadi',
-                            'variables' => null, 'status' => 'pending', 'attempts' => 0,
-                            'error_message' => null, 'message_id' => null, 'sent_at' => null,
-                        ];
-                    }
-                }
+        /*
+        |--------------------------------------------------------------------------
+        | 3. COCOKKAN DATA EXCEL BERDASARKAN EMAIL
+        |--------------------------------------------------------------------------
+        */
+
+        $excelRows = is_array($this->variables) ? $this->variables : [];
+        $headers = is_array($this->variable_headers) ? $this->variable_headers : [];
+
+        if ($this->has_excel) {
+            if (empty($excelRows)) {
+                throw ValidationException::withMessages([
+                    'variables' => 'Data Excel belum tersedia atau kosong.',
+                ]);
             }
 
-            if (in_array($this->recipient_type, ['external', 'both'], true)) {
-                foreach (($this->external_emails ?? []) as $email) {
-                    if (! $email) continue;
-                    $recipients[] = [
-                        'id' => ++$seq, 'email' => $email, 'user_id' => null,
-                        'name' => null, 'target' => null, 'variables' => null,
-                        'status' => 'pending', 'attempts' => 0,
-                        'error_message' => null, 'message_id' => null, 'sent_at' => null,
-                    ];
+            $headerMap = [];
+
+            foreach ($headers as $header) {
+                $normalizedHeader = $normalizeVarKey($header);
+                $headerMap[$normalizedHeader] = (string) $header;
+            }
+
+            if (!isset($headerMap['email'])) {
+                throw ValidationException::withMessages([
+                    'variables' => 'Kolom email wajib tersedia dalam template Excel.',
+                ]);
+            }
+
+            if (!isset($headerMap['nama'])) {
+                throw ValidationException::withMessages([
+                    'variables' => 'Kolom nama wajib tersedia dalam template Excel.',
+                ]);
+            }
+
+            $excelMap = [];
+
+            foreach ($excelRows as $index => $row) {
+                if (!is_array($row)) {
+                    throw ValidationException::withMessages([
+                        'variables' => 'Format baris Excel tidak valid.',
+                    ]);
+                }
+
+                $email = trim((string) ($row[$headerMap['email']] ?? ''));
+                $normalized = $normalizeEmail($email);
+
+                if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw ValidationException::withMessages([
+                        'variables' => 'Email pada baris Excel ke-' . ($index + 2) . ' kosong atau tidak valid.',
+                    ]);
+                }
+
+                if (isset($excelMap[$normalized])) {
+                    throw ValidationException::withMessages([
+                        'variables' => "Email {$email} ditemukan lebih dari satu kali di Excel.",
+                    ]);
+                }
+
+                $excelMap[$normalized] = $row;
+            }
+
+            /*
+             * Cocokkan setiap penerima ke baris Excel by email.
+             */
+            foreach ($recipients as &$recipient) {
+                $normalized = $normalizeEmail($recipient['email']);
+
+                if (!isset($excelMap[$normalized])) {
+                    throw ValidationException::withMessages([
+                        'variables' => "Email {$recipient['email']} belum tersedia di Excel.",
+                    ]);
+                }
+
+                $row = $excelMap[$normalized];
+
+                // Normalisasi key: lowercase + tanpa separator.
+                $normalizedRow = [];
+                foreach ($row as $key => $value) {
+                    $normKey = $normalizeVarKey($key);
+                    $normalizedRow[$normKey] = $value;
+                }
+
+                $recipient['variables'] = $normalizedRow;
+
+                /*
+                 * Override {nama}:
+                 *  - External: kosong
+                 *  - Internal: dari DB (tidak boleh ditimpa Excel)
+                 */
+                if (($recipient['category'] ?? '') === 'External') {
+                    $recipient['variables']['nama'] = '';
+                } else {
+                    $recipient['variables']['nama'] = $recipient['name'] ?? '';
+                }
+            }
+            unset($recipient);
+
+            /*
+             * Tolak email tambahan di Excel yang tidak terdaftar sebagai penerima.
+             */
+            $selectedEmails = array_fill_keys(array_keys($emailMap), true);
+
+            foreach ($excelMap as $email => $row) {
+                if (!isset($selectedEmails[$email])) {
+                    throw ValidationException::withMessages([
+                        'variables' => "Email {$row[$headerMap['email']]} di Excel bukan penerima yang dipilih.",
+                    ]);
                 }
             }
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. PERLINDUNGAN RIWAYAT
+        |--------------------------------------------------------------------------
+        | Untuk email yang sama, pertahankan status/attempts/variables lama.
+        | Status pengiriman, bounce, dan variabel tersimpan tidak boleh hilang.
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($recipients as &$recipient) {
+            $normalized = $normalizeEmail($recipient['email']);
+
+            if (isset($existingMap[$normalized])) {
+                $old = $existingMap[$normalized];
+
+                // Pertahankan status pengiriman
+                $recipient['status'] = $old['status'] ?? 'pending';
+                $recipient['delivery_status'] = $old['delivery_status'] ?? 'pending';
+                $recipient['attempts'] = $old['attempts'] ?? 0;
+                $recipient['error_message'] = $old['error_message'] ?? null;
+                $recipient['message_id'] = $old['message_id'] ?? null;
+                $recipient['sent_at'] = $old['sent_at'] ?? null;
+
+                // Pertahankan variabel lama bila tidak ada Excel baru
+                if (empty($recipient['variables']) && !empty($old['variables'])) {
+                    $recipient['variables'] = $old['variables'];
+                }
+            }
+        }
+        unset($recipient);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 5. SIMPAN
+        |--------------------------------------------------------------------------
+        */
 
         $this->recipients = $recipients;
         $this->total_recipients = count($recipients);
+
+        // Jangan reset statistik kalau sudah pernah diproses.
+        if (!$wasEverProcessed) {
+            $this->sent_count = 0;
+            $this->failed_count = 0;
+        }
+
         $this->save();
     }
 
@@ -197,7 +462,8 @@ class Blast_Email extends Model
                 $r['attempts'] = 0;
                 $r['error_message'] = null;
                 $r['sent_at'] = null;
-                // message_id dipertahankan — hanya referensi historis
+                // message_id dipertahankan - hanya referensi historis
+                // variables TIDAK disentuh - tetap gunakan data tersimpan
             }
         }
         unset($r);
@@ -231,7 +497,6 @@ class Blast_Email extends Model
             };
         }
 
-        // Status final
         if ($this->status === 'draft') {
             // draft tetap draft, jangan diubah
         } elseif ($total === 0) {
@@ -345,8 +610,7 @@ class Blast_Email extends Model
     {
         return self::all()->map(function ($blast) {
 
-
-        $recipients = is_array($blast->recipients)
+            $recipients = is_array($blast->recipients)
                 ? $blast->recipients
                 : (json_decode($blast->recipients ?? '[]', true) ?? []);
 
@@ -354,13 +618,14 @@ class Blast_Email extends Model
                 ? $blast->external_emails
                 : (json_decode($blast->external_emails ?? '[]', true) ?? []);
 
-            // Fallback recipients
-            if (empty($recipients) && !empty($externalEmails)) {
+            if (empty($recipients) && ! empty($externalEmails)) {
                 $recipients = collect($externalEmails)->map(
                     fn ($email, $i) => [
                         'id' => $i + 1,
                         'email' => $email,
                         'name' => null,
+                        'target' => null,
+                        'category' => 'External',
                         'status' => 'pending',
                         'attempts' => 0,
                     ]
@@ -368,13 +633,27 @@ class Blast_Email extends Model
             }
 
             $recipients = collect($recipients)->map(fn ($r) => [
+
                 'id' => $r['id'] ?? null,
-                'name' => $r['name'] ?? $r['target'] ?? null,
+                'user_id' => $r['user_id'] ?? null,
+                'name' => $r['name'] ?? null,
                 'email' => $r['email'] ?? null,
+
+                'target' => $r['target'] ?? null,
+
+                'category' => $r['category'] ?? (
+                    ! empty($r['user_id'])
+                        ? (($r['target'] ?? '') === 'pribadi'
+                            ? 'Internal (Pribadi)'
+                            : 'Internal (Institusi)')
+                        : 'External'
+                ),
+
                 'status' => $r['status'] ?? 'pending',
                 'sentAt' => $r['sent_at'] ?? null,
                 'attempts' => $r['attempts'] ?? 0,
                 'error_message' => $r['error_message'] ?? null,
+
             ])->values();
 
             $total = $blast->total_recipients ?? $recipients->count();
@@ -427,12 +706,5 @@ class Blast_Email extends Model
             ];
 
         })->values()->toArray();
-
-        // return $blasts->map(function ($blast) {
-
-
-        // })->values()->toArray();
     }
-
-
 }

@@ -9,7 +9,6 @@
     @include('others.blast-email.sidebar')
 @endsection
 
-
 @section('title-page')
     Email Blast — Buat Baru
 @endsection
@@ -17,9 +16,6 @@
 @section('content-base')
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-{{-- ============================================================== --}}
-{{--  PLAIN CSS — semua component di sini, tidak bergantung @apply  --}}
-{{-- ============================================================== --}}
 <style>
   /* ===== FORM COMPONENTS ===== */
   .field-input {
@@ -69,26 +65,23 @@
 
   .var-resolved { background: #f0fdf4; color: #15803d; padding: 0 4px; border-radius: 3px; font-weight: 500; }
   .var-missing  { background: #fef2f2; color: #dc2626; padding: 0 4px; border-radius: 3px; font-weight: 500; }
+  .var-empty    { background: #fef3c7; color: #92400e; padding: 0 4px; border-radius: 3px; font-weight: 500; font-style: italic; }
 
-  /* ===== SEGMENTED CONTROL ===== */
   .segmented-group label:has(> input[type="radio"]:checked),
   label:has(> input[type="radio"]:checked):not(.segmented-group label) {
     background: #fff; color: #0f172a; font-weight: 600;
     box-shadow: 0 1px 2px rgba(15,23,42,.04);
   }
 
-  /* ===== USER LIST — state fallback ===== */
   .user-item:hover { background: #f1f5f9; }
   .user-item:has(> input[type="checkbox"]:checked) { background: #eff6ff; }
 
-  /* ===== SELECT ARROW ===== */
   .select-arrow {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8.5L1.5 4h9z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
   }
 
-  /* ===== ERROR LIST (modal) ===== */
   .error-list li {
     display: flex; gap: 10px; padding: 10px 14px; font-size: 13px;
     color: #7f1d1d; line-height: 1.5; border-bottom: 1px solid #fecaca;
@@ -99,7 +92,6 @@
     flex-shrink: 0; font-size: 16px; line-height: 1.3;
   }
 
-  /* ===== RICH TEXT EDITOR ===== */
   #bodyEditor {
     min-height: 260px; max-height: 520px; overflow-y: auto;
     padding: 14px 16px;
@@ -131,7 +123,6 @@
   .tool-btn.active { background: #2563eb; color: #fff; }
   .tool-sep { width: 1px; background: #e2e8f0; margin: 4px 4px; }
 
-  /* ===== PREVIEW ===== */
   #pvBody { padding: 0; background: #f4f6f9; overflow: auto; }
   #pvBody .preview-placeholder {
     padding: 40px 20px; text-align: center;
@@ -139,13 +130,11 @@
   }
   .mail-subject.placeholder { color: #94a3b8; font-weight: 500; }
 
-  /* ===== MISC ===== */
   [hidden] { display: none !important; }
   #panelInternal:not([hidden]) + #panelExternal:not([hidden]) {
     margin-top: 16px; padding-top: 16px; border-top: 1px dashed #e2e8f0;
   }
 
-  /* File input */
   .file-input {
     width: 100%; padding: 7px 10px; font-size: 13px; color: #475569;
     background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer;
@@ -163,16 +152,16 @@
   {{-- ================= FORM ================= --}}
   <x-form use_default_save="false" id="blastForm" route="{{ route('blast-email.create') }}" class="bg-white border border-slate-200 rounded-xl shadow-sm">
 
-    {{-- HIDDEN INPUTS — semua pakai old() supaya saat error tidak reset --}}
-<input type="hidden" name="action" id="formAction" value="{{ old('action', 'draft') }}">
-<input type="hidden" name="body" id="bodyInput" value="{{ old('body') }}">
-<input type="hidden" name="from_email" id="fromEmailInput" value="{{ old('from_email', config('mail.from.address')) }}">
-<input type="hidden" name="internal_email_type" id="internalEmailTypeInput" value="{{ old('internal_email_type', 'institusi') }}">
-<input type="hidden" name="custom_default" id="customDefaultInput" value="{{ old('custom_default', 'institusi') }}">
-<input type="hidden" name="user_email_targets" id="userEmailTargetsInput" value="{{ old('user_email_targets', '{}') }}">
-<input type="hidden" name="variables" id="variablesInput" value="{{ old('variables', '[]') }}">
-<input type="hidden" name="variable_headers" id="variableHeadersInput" value="{{ old('variable_headers', '[]') }}">
-<input type="hidden" name="has_excel" id="hasExcelInput" value="{{ old('has_excel', '0') }}">
+    {{-- HIDDEN INPUTS — semua punya name, pakai old() supaya saat error tidak reset --}}
+    <input type="hidden" name="action" id="formAction" value="{{ old('action', 'draft') }}">
+    <input type="hidden" name="body" id="bodyInput" value="{{ old('body') }}">
+    <input type="hidden" name="from_email" id="fromEmailInput" value="{{ old('from_email', config('mail.from.address')) }}">
+    <input type="hidden" name="internal_email_type" id="internalEmailTypeInput" value="{{ old('internal_email_type', 'institusi') }}">
+    <input type="hidden" name="custom_default" id="customDefaultInput" value="{{ old('custom_default', 'institusi') }}">
+    <input type="hidden" name="user_email_targets" id="userEmailTargetsInput" value="{{ old('user_email_targets', '{}') }}">
+    <input type="hidden" name="variables" id="variablesInput" value="{{ old('variables', '[]') }}">
+    <input type="hidden" name="variable_headers" id="variableHeadersInput" value="{{ old('variable_headers', '[]') }}">
+    <input type="hidden" name="has_excel" id="hasExcelInput" value="{{ old('has_excel', '0') }}">
 
     {{-- ============ 1. PENGIRIM ============ --}}
     <section class="px-7 py-6 border-b border-slate-200">
@@ -470,6 +459,15 @@
           <div class="text-slate-900 break-words" id="pvTo">—</div>
         </div>
         <div class="grid grid-cols-[68px_1fr] gap-2 text-[12.5px] py-[3px]">
+          <span class="text-slate-400 font-medium">Preview</span>
+          <div class="text-slate-900 break-words">
+            <select id="pvRecipientSelect" class="w-full text-[12.5px] px-2 py-1 border border-slate-300 rounded-md outline-none focus:border-blue-500 bg-white">
+              <option value="">— Pilih penerima —</option>
+            </select>
+            <div id="pvRecipientInfo" class="text-[11px] text-slate-500 mt-1.5 leading-tight"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-[68px_1fr] gap-2 text-[12.5px] py-[3px]">
           <span class="text-slate-400 font-medium">Lampiran</span>
           <div class="text-slate-900 break-words" id="pvAttach">—</div>
         </div>
@@ -478,6 +476,7 @@
       <div class="px-[18px] py-2.5 border-t border-slate-200 flex flex-wrap gap-3 text-[11.5px] text-slate-600 bg-slate-100">
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 bg-green-200 border border-green-600"></span> Variabel terisi</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 bg-red-200 border border-red-600"></span> Variabel tidak ditemukan</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 bg-amber-200 border border-amber-600"></span> Kosong (mis. nama eksternal)</span>
       </div>
     </div>
   </aside>
@@ -510,7 +509,14 @@
   </div>
 </div>
 
-<script>
+@endsection
+
+@section('script-base')
+    @stack('script-under-base')
+
+    @include('kelola_data.pegawai.js.alert-success-from-controller')
+
+    <script>
 const EMAIL_WRAPPER = `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout:fixed;background-color:#f4f6f9;padding:40px 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#2d3748;line-height:1.6;">
     <tr>
         <td align="center">
@@ -559,25 +565,21 @@ const state = {
   activeSheetIndex: 0,
   previewRowIndex: 0,
   excelFileName: '',
-  attachmentMode: 'none'
+  attachmentMode: 'none',
+  previewRecipientEmail: '',
 };
 
 /* ============ APPLY OLD_STATE → state ============ */
 
-// 1. Restore checkbox user
 (OLD_STATE.user_ids || []).forEach(id => state.selectedUserIds.add(String(id)));
-
-// 2. Restore external emails
 state.externalEmails = OLD_STATE.external_emails || [];
 
-// 3. Restore per-user email target
 try {
     state.userEmailTarget = JSON.parse(OLD_STATE.user_email_targets || '{}');
 } catch (e) {
     state.userEmailTarget = {};
 }
 
-// 4. Restore Excel (kalau sebelumnya upload & gagal validasi)
 try {
     const vars    = JSON.parse(OLD_STATE.variables || '[]');
     const headers = JSON.parse(OLD_STATE.variable_headers || '[]');
@@ -599,6 +601,7 @@ const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const normKeyFn = s => String(s ?? '').toLowerCase().replace(/[\s_\-]+/g, '');
 
 const activeSheet   = () => state.excelSheets[state.activeSheetIndex] || null;
 const activeRows    = () => activeSheet()?.rows || [];
@@ -657,17 +660,24 @@ function insertTextAtCursor(editor, text) {
   editor.dispatchEvent(new Event('input'));
 }
 
-function renderWithVars(html, row) {
+/* ============ NEW: renderWithVars (vars sudah ter-normalisasi) ============ */
+function renderWithVars(html, vars) {
   return String(html).replace(/\{(\w+)\}/g, (match, name) => {
-    if (row && row[name] !== undefined && String(row[name]).trim() !== '') {
-      return `<span class="var-resolved">${esc(String(row[name]))}</span>`;
+    const normKey = normKeyFn(name);
+    if (Object.prototype.hasOwnProperty.call(vars, normKey)) {
+      const val = String(vars[normKey] ?? '');
+      if (val === '') {
+        return `<span class="var-empty" title="Kosong">(kosong)</span>`;
+      }
+      return `<span class="var-resolved">${esc(val)}</span>`;
     }
-    return `<span class="var-missing" title="Variabel tidak ditemukan di Excel">${match}</span>`;
+    return `<span class="var-missing" title="Variabel tidak ditemukan">${match}</span>`;
   });
 }
 
 /* ============ USER LIST ============ */
 function renderUserList(filter = '') {
+    syncSelectionFromDOM();
   const list = getFilteredUsers(filter);
   const el = $('#userList');
   if (!list.length) {
@@ -711,6 +721,32 @@ function renderUserList(filter = '') {
       </label>`;
   }).join('');
   updateSelectAllLabels();
+}
+
+document.getElementById('userList').addEventListener('change', (e) => {
+  if (e.target.matches('input[type="checkbox"][name="user_ids[]"]')) {
+    if (e.target.checked) {
+      state.selectedUserIds.add(e.target.value);
+    } else {
+      state.selectedUserIds.delete(e.target.value);
+    }
+    if (typeof updateSelectAllLabels === 'function') updateSelectAllLabels();
+    if (typeof updateCounts === 'function') updateCounts();
+  }
+});
+
+function syncSelectionFromDOM() {
+  state.selectedUserIds.clear();
+  document.querySelectorAll('#userList input[type="checkbox"][name="user_ids[]"]:checked')
+    .forEach(cb => state.selectedUserIds.add(cb.value));
+}
+
+function flushEmailTargets() {
+  const targets = {};
+  state.selectedUserIds.forEach(id => {
+    targets[id] = state.userEmailTarget[id] || state.customDefault;
+  });
+  document.getElementById('userEmailTargetsInput').value = JSON.stringify(targets);
 }
 
 function renderUserToggle(u) {
@@ -757,11 +793,30 @@ function renderChips() {
   $('#hiddenEmails').innerHTML = state.externalEmails.map(e => `<input type="hidden" name="external_emails[]" value="${esc(e)}">`).join('');
   renderPreview();
 }
+
+/* ============ NEW: addEmail dengan cek duplikat internal ============ */
 function addEmail(raw) {
   const v = String(raw).trim().replace(/[,;]+$/, '');
   if (!v) return;
   if (!isEmail(v)) { showErrorPopup([`Format email tidak valid: "${v}"`]); return; }
-  if (state.externalEmails.some(e => e.toLowerCase() === v.toLowerCase())) return;
+
+  const norm = v.toLowerCase();
+
+  // Duplikat di external
+  if (state.externalEmails.some(e => e.toLowerCase() === norm)) {
+    showErrorPopup([`Email "${v}" sudah ada di daftar penerima external.`]);
+    return;
+  }
+
+  // Duplikat dengan internal
+  if (modeIsInternal()) {
+    const internalEmails = getInternalRecipients().map(r => r.email.toLowerCase());
+    if (internalEmails.includes(norm)) {
+      showErrorPopup([`Email "${v}" sudah terdaftar sebagai penerima internal.`]);
+      return;
+    }
+  }
+
   state.externalEmails.push(v);
   renderChips();
 }
@@ -779,9 +834,9 @@ async function parseExcelFile(file) {
     }).filter(s => s.rows.length > 0);
     if (!state.excelSheets.length) { showErrorPopup(['File Excel tidak memiliki baris data.']); return; }
     state.excelFileName = file.name;
-    const needEmail = modeIsExternal();
-    let idx = -1;
-    if (needEmail) idx = state.excelSheets.findIndex(s => s.headers.some(h => h.toLowerCase() === 'email'));
+
+    // Pilih sheet pertama yang punya kolom email.
+    let idx = state.excelSheets.findIndex(s => s.headers.some(h => h.toLowerCase() === 'email'));
     if (idx < 0) idx = 0;
     applySheet(idx);
   } catch (err) {
@@ -789,21 +844,18 @@ async function parseExcelFile(file) {
     showErrorPopup(['Gagal membaca file Excel: ' + err.message]);
   }
 }
+
+/* ============ NEW: applySheet - TIDAK auto-add email ke external ============ */
 function applySheet(idx) {
   state.activeSheetIndex = idx;
   state.previewRowIndex = 0;
-  if (modeIsExternal()) {
-    const col = emailColName();
-    if (col) {
-      const emails = activeRows().map(r => String(r[col] || '').trim()).filter(isEmail);
-      state.externalEmails = emails.filter((e, i, arr) => arr.findIndex(x => x.toLowerCase() === e.toLowerCase()) === i);
-      renderChips();
-    }
-  }
+  // Catatan: spesifikasi melarang Excel auto-mengisi daftar external.
+  // Daftar penerima external murni dari input user.
   renderExcelInfo();
   renderVarInsertRows();
   renderPreview();
 }
+
 function renderExcelInfo() {
   const empty = $('#excelEmpty'), loaded = $('#excelLoaded'), clearBtn = $('#btnClearExcel');
   if (!hasExcel()) { empty.hidden = false; loaded.hidden = true; clearBtn.hidden = true; return; }
@@ -851,7 +903,8 @@ function detectVariables() {
 function downloadTemplate() {
   const detected = detectVariables();
   const identityCols = ['email', 'nama'];
-  const variableCols = detected.filter(v => !identityCols.includes(v));
+  const normIdentity = identityCols.map(normKeyFn);
+  const variableCols = detected.filter(v => !normIdentity.includes(normKeyFn(v)));
   const headers = [...identityCols, ...variableCols];
 
   const colIdx = {};
@@ -920,46 +973,84 @@ function updateDownloadButton() {
   }
 }
 
-/* ============ PREVIEW ============ */
+/* ============ NEW: helper preview per-penerima ============ */
+function getAllRecipientsForPreview() {
+  const list = [];
+  const seen = new Set();
+
+  if (modeIsInternal()) {
+    getInternalRecipients().forEach(r => {
+      const norm = r.email.toLowerCase().trim();
+      if (seen.has(norm)) return;
+      seen.add(norm);
+      list.push({
+        email: r.email,
+        name: r.name,
+        category: r.target === 'pribadi' ? 'Internal (Pribadi)' : 'Internal (Institusi)',
+      });
+    });
+  }
+
+  if (modeIsExternal()) {
+    state.externalEmails.forEach(email => {
+      const norm = email.toLowerCase().trim();
+      if (seen.has(norm)) return;
+      seen.add(norm);
+      list.push({
+        email: email,
+        name: '',
+        category: 'External',
+      });
+    });
+  }
+
+  return list;
+}
+
+function findExcelRowByEmail(email) {
+  if (!hasExcel()) return null;
+  const col = emailColName();
+  if (!col) return null;
+  const norm = String(email).toLowerCase().trim();
+  return activeRows().find(r => String(r[col] || '').toLowerCase().trim() === norm) || null;
+}
+
+function buildVarsForRecipient(recipient) {
+  const vars = {};
+  const row = findExcelRowByEmail(recipient.email);
+
+  if (row) {
+    Object.keys(row).forEach(key => {
+      const norm = normKeyFn(key);
+      vars[norm] = row[key];
+    });
+  }
+
+  // Override nama sesuai spec
+  vars['nama'] = recipient.category === 'External' ? '' : (recipient.name || '');
+
+  return { vars, rowFound: !!row };
+}
+
 function getSenderLabel() {
   const sel = $('#fromKey');
   return sel.options[sel.selectedIndex].dataset.email;
 }
+
 function getRecipientPreview() {
-  if (hasExcel()) {
-    const row = activeRows()[state.previewRowIndex] || {};
-    const parts = [];
-    if (modeIsInternal()) {
-      const idCol = idColName(), nameCol = activeHeaders().find(h => ['nama','name'].includes(h.toLowerCase()));
-      if (idCol && row[idCol]) {
-        const name = nameCol ? row[nameCol] : row[idCol];
-        parts.push(`${esc(String(name))} <span class="text-slate-400">(ID ${esc(String(row[idCol]))})</span>`);
-      }
-    }
-    if (modeIsExternal()) {
-      const col = emailColName();
-      if (col && row[col]) parts.push(`<strong>${esc(String(row[col]))}</strong>`);
-    }
-    if (parts.length) return parts.join(' · ') + ` <span class="text-slate-400">· ${activeRows().length} baris</span>`;
-  }
+  const internal = modeIsInternal() ? getInternalRecipients() : [];
+  const external = modeIsExternal() ? state.externalEmails : [];
+  const total = internal.length + external.length;
+
+  if (total === 0) return '—';
+
   const parts = [];
-  if (modeIsInternal()) {
-    const recips = getInternalRecipients();
-    if (recips.length) {
-      const shown = recips.slice(0, 2).map(r => esc(r.email)).join(', ');
-      const rest = recips.length > 2 ? ` +${recips.length - 2}` : '';
-      parts.push(`${shown}${rest} <span class="text-slate-400">(${recips.length} email)</span>`);
-    } else if (state.selectedUserIds.size) {
-      parts.push(`<span class="text-red-600">Tidak ada email target untuk user terpilih</span>`);
-    }
-  }
-  if (modeIsExternal() && state.externalEmails.length) {
-    const list = state.externalEmails.slice(0, 2).map(esc).join(', ');
-    const rest = state.externalEmails.length > 2 ? ` +${state.externalEmails.length - 2}` : '';
-    parts.push(`${list}${rest} <span class="text-slate-400">(${state.externalEmails.length} email)</span>`);
-  }
-  return parts.length ? parts.join(' · ') : '—';
+  if (internal.length) parts.push(`${internal.length} internal`);
+  if (external.length) parts.push(`${external.length} external`);
+
+  return `${total} penerima (${parts.join(' + ')})`;
 }
+
 function getAttachmentPreview() {
   if (state.attachmentMode === 'url') {
     const url = $('#attachmentUrl').value.trim();
@@ -974,29 +1065,77 @@ function getBodyHtml() {
   const text = (editor.innerText || '').trim();
   return text ? editor.innerHTML : '';
 }
+
 function renderPreview() {
-  const row = activeRows()[state.previewRowIndex] || null;
+  /* 1. Daftar semua penerima untuk dropdown */
+  const allRecips = getAllRecipientsForPreview();
+  const select = $('#pvRecipientSelect');
+
+  let currentEmail = state.previewRecipientEmail || '';
+  if (currentEmail && !allRecips.find(r => r.email === currentEmail)) {
+    currentEmail = allRecips[0]?.email || '';
+  }
+  if (!currentEmail && allRecips.length > 0) {
+    currentEmail = allRecips[0].email;
+  }
+  state.previewRecipientEmail = currentEmail;
+
+  select.innerHTML = '<option value="">— Pilih penerima —</option>' +
+    allRecips.map(r => {
+      const label = r.name ? `${r.name} (${r.email})` : r.email;
+      return `<option value="${esc(r.email)}" ${r.email === currentEmail ? 'selected' : ''}>${esc(label)} [${esc(r.category)}]</option>`;
+    }).join('');
+
+  const recipient = allRecips.find(r => r.email === currentEmail) || null;
+
+  /* 2. Info penerima terpilih */
+  const info = $('#pvRecipientInfo');
+  if (recipient) {
+    const { rowFound } = buildVarsForRecipient(recipient);
+    const namaNote = recipient.category === 'External'
+      ? '<span class="text-amber-600">Nama: (kosong — eksternal)</span>'
+      : `<span class="text-emerald-600">Nama: ${esc(recipient.name)} (dari database)</span>`;
+    info.innerHTML = `
+      <div><b>Kategori:</b> ${esc(recipient.category)}</div>
+      <div>${namaNote}</div>
+      <div>${rowFound
+        ? '<span class="text-emerald-600">✓ Data Excel ditemukan</span>'
+        : '<span class="text-amber-600">⚠ Belum ada data Excel untuk email ini</span>'}</div>
+    `;
+  } else {
+    info.innerHTML = '';
+  }
+
+  /* 3. Ambil vars untuk rendering */
+  const vars = recipient ? buildVarsForRecipient(recipient).vars : {};
+
+  /* 4. Render subject */
   const subject = $('#subject').value.trim();
   const pvSubject = $('#pvSubject');
   if (subject) {
-    pvSubject.innerHTML = renderWithVars(esc(subject), row);
+    pvSubject.innerHTML = renderWithVars(subject, vars);
     pvSubject.classList.remove('placeholder');
   } else {
     pvSubject.textContent = '(Belum ada subjek)';
     pvSubject.classList.add('placeholder');
   }
+
+  /* 5. Render from, to, attach */
   $('#pvFrom').innerHTML = esc(getSenderLabel());
-  $('#pvTo').innerHTML = getRecipientPreview();
+  $('#pvTo').innerHTML = esc(getRecipientPreview());
   $('#pvAttach').innerHTML = getAttachmentPreview();
+
+  /* 6. Render body */
   const pvBody = $('#pvBody');
   const bodyHtml = getBodyHtml();
   if (!bodyHtml) {
     pvBody.innerHTML = '<div class="preview-placeholder">Isi pesan akan tampil di sini setelah Anda mengetik…</div>';
   } else {
-    const renderedBody = renderWithVars(bodyHtml, row);
+    const renderedBody = renderWithVars(bodyHtml, vars);
     const wrapped = EMAIL_WRAPPER ? EMAIL_WRAPPER.replace('__BODY__', renderedBody) : `<div style="padding:20px">${renderedBody}</div>`;
     pvBody.innerHTML = wrapped;
   }
+
   updateDownloadButton();
 }
 
@@ -1010,31 +1149,85 @@ function showErrorPopup(errors) {
   modal.onclick = e => { if (e.target === modal) close(); };
 }
 
-/* ============ VALIDATE ============ */
-function validate() {
+/* ============ VALIDATE (diperluas) ============ */
+function validate(action = 'draft') {
   const errs = [];
   const attachMode = $('input[name="attachment_type"]:checked').value;
 
-  // 1. Penerima
+  // 1. Penerima + duplikat
+  const internalRecips = modeIsInternal() ? getInternalRecipients() : [];
+  const externalEmails = modeIsExternal() ? state.externalEmails : [];
+
+  // Duplikat internal
+  {
+    const seen = new Map();
+    const dups = [];
+    internalRecips.forEach(r => {
+      const norm = r.email.toLowerCase().trim();
+      if (seen.has(norm)) dups.push(r.email);
+      seen.set(norm, r);
+    });
+    if (dups.length) {
+      errs.push(`Email internal duplikat: ${[...new Set(dups)].join(', ')}`);
+    }
+  }
+
+  // Duplikat internal vs external
+  {
+    const extSet = new Set(externalEmails.map(e => e.toLowerCase().trim()));
+    const crossDups = internalRecips.filter(r => extSet.has(r.email.toLowerCase().trim()));
+    if (crossDups.length) {
+      errs.push(`Email duplikat antara internal dan external: ${[...new Set(crossDups.map(r => r.email))].join(', ')}`);
+    }
+  }
+
+  // Excel: cek header + match emails
   if (hasExcel()) {
-    // Excel: cek kolom email
     if (!emailColName()) {
       errs.push('Excel wajib punya kolom "email".');
     }
-  } else {
-    // Manual: minimal 1 penerima valid
-    const hasExternal = state.externalEmails.length > 0;
-    const hasInternal = countInternalEmails() > 0;
-
-    if (modeIsInternal() && state.selectedUserIds.size > 0 && !hasInternal) {
-      const label = state.internalEmailType === 'pribadi' ? 'pribadi'
-                  : state.internalEmailType === 'custom'  ? 'institusi/pribadi'
-                  : 'institusi';
-      errs.push(`Tidak ada user terpilih yang punya email ${label}.`);
+    if (!activeHeaders().some(h => h.toLowerCase() === 'nama')) {
+      errs.push('Excel wajib punya kolom "nama".');
     }
 
-    // Matrix: minimal 1 (external atau internal)
-    if (!hasExternal && !hasInternal) {
+    const emailCol = emailColName();
+    if (emailCol) {
+      const excelEmails = activeRows()
+        .map(r => String(r[emailCol] || '').toLowerCase().trim())
+        .filter(Boolean);
+
+      const selectedEmails = new Set([
+        ...internalRecips.map(r => r.email.toLowerCase().trim()),
+        ...externalEmails.map(e => e.toLowerCase().trim()),
+      ]);
+
+      // Duplikat di Excel
+      const seenExcel = new Set();
+      const dupExcel = [];
+      excelEmails.forEach(e => {
+        if (seenExcel.has(e)) dupExcel.push(e);
+        seenExcel.add(e);
+      });
+      if (dupExcel.length) {
+        errs.push(`Email duplikat di Excel: ${[...new Set(dupExcel)].join(', ')}`);
+      }
+
+      if (action === 'send') {
+        const excelSet = new Set(excelEmails);
+        const extra = excelEmails.filter(e => !selectedEmails.has(e));
+        const missing = [...selectedEmails].filter(e => !excelSet.has(e));
+
+        if (extra.length) {
+          errs.push(`Email di Excel bukan penerima terpilih: ${extra.slice(0,3).join(', ')}${extra.length>3 ? ` +${extra.length-3} lainnya` : ''}`);
+        }
+        if (missing.length) {
+          errs.push(`Email penerima belum ada di Excel: ${missing.slice(0,3).join(', ')}${missing.length>3 ? ` +${missing.length-3} lainnya` : ''}`);
+        }
+      }
+    }
+  } else {
+    // Tidak ada Excel
+    if (!externalEmails.length && !internalRecips.length) {
       errs.push('Minimal pilih satu penerima (external atau internal).');
     }
   }
@@ -1043,9 +1236,32 @@ function validate() {
   if (!$('#subject').value.trim()) errs.push('Subjek wajib diisi.');
   if (!getBodyHtml())               errs.push('Isi pesan wajib diisi.');
 
-  // 3. Lampiran (opsional, tapi kalau dipilih harus diisi)
+  // 3. Lampiran
   if (attachMode === 'url'  && !$('#attachmentUrl').value.trim()) errs.push('Link lampiran masih kosong.');
   if (attachMode === 'file' && !$('#attachmentFile').files[0])    errs.push('File lampiran belum dipilih.');
+
+  // 4. Placeholder vs Excel
+  const combined = ($('#subject').value.trim()) + ' ' + (getBodyHtml() || '');
+  const matches = combined.match(/\{(\w+)\}/g) || [];
+  const placeholders = [];
+  matches.forEach(m => {
+    const name = m.slice(1, -1);
+    if (!placeholders.includes(name)) placeholders.push(name);
+  });
+
+  if (action === 'send' && placeholders.length > 0 && !hasExcel()) {
+    errs.push('Untuk mengirim dengan variabel, silakan upload Excel terlebih dahulu.');
+  }
+
+  if (action === 'send' && hasExcel() && placeholders.length > 0) {
+    const normalizedHeaders = activeHeaders().map(normKeyFn);
+    placeholders.forEach(p => {
+      if (normKeyFn(p) === 'nama') return;
+      if (!normalizedHeaders.includes(normKeyFn(p))) {
+        errs.push(`Variabel {${p}} tidak ditemukan kolomnya di Excel.`);
+      }
+    });
+  }
 
   return errs;
 }
@@ -1062,6 +1278,7 @@ function syncBodyInput() {
 }
 function submitForm(action) {
   syncBodyInput();
+  flushEmailTargets();
   $('#formAction').value = action;
   $('#blastForm').submit();
 }
@@ -1127,6 +1344,7 @@ $$('input[name="internal_email_type"]').forEach(r => {
 $$('input[name="custom_default"]').forEach(r => {
   r.addEventListener('change', () => {
     state.customDefault = r.value;
+    $('#customDefaultInput').value = r.value;
     state.userEmailTarget = {};
     renderUserList($('#userSearch').value);
     $('#emailCount').textContent = countInternalEmails();
@@ -1268,12 +1486,18 @@ $('#fromKey').addEventListener('change', () => {
   renderPreview();
 });
 
-/* Submit — pakai event submit, jangan click, supaya Enter key juga tervalidasi */
+/* Preview dropdown change */
+$('#pvRecipientSelect').addEventListener('change', e => {
+  state.previewRecipientEmail = e.target.value;
+  renderPreview();
+});
+
+/* Submit */
 $$('[data-submit-action]').forEach(btn => {
   btn.addEventListener('click', e => {
     e.preventDefault();
     const action = btn.dataset.submitAction;
-    const errs = validate();
+    const errs = validate(action);
     if (errs.length) { showErrorPopup(errs); return; }
     if (action === 'send') {
       const modal = $('#confirmModal');
@@ -1296,25 +1520,31 @@ $('#btnReset').addEventListener('click', () => {
 
 /* ============ INIT ============ */
 
-// 5. Restore body contenteditable
+// Restore body contenteditable
 if (OLD_STATE.body) {
     $('#bodyEditor').innerHTML = OLD_STATE.body;
 }
 
-// 6. Sync from_email sesuai option terpilih
+// Sync internal_email_type dan custom_default dari DOM (hasil old() via checked)
+state.internalEmailType = document.querySelector('input[name="internal_email_type"]:checked')?.value || 'institusi';
+state.customDefault = document.querySelector('input[name="custom_default"]:checked')?.value || 'institusi';
+$('#internalEmailTypeInput').value = state.internalEmailType;
+$('#customDefaultInput').value = state.customDefault;
+
+// Sync from_email sesuai option terpilih
 $('#fromEmailInput').value = getSenderLabel();
 
-// 7. Sync hidden input Excel
+// Sync hidden input Excel
 $('#hasExcelInput').value = hasExcel() ? '1' : '0';
 $('#variablesInput').value = JSON.stringify(activeRows());
 $('#variableHeadersInput').value = JSON.stringify(activeHeaders());
 
-// 8. Update counter
+// Update counter
 $('#userCount').textContent = state.selectedUserIds.size;
 $('#emailCount').textContent = countInternalEmails();
 $('#subjectCount').textContent = $('#subject').value.length;
 
-// 9. Sync tampilan panel sesuai old() (recipient_type / attachment_type)
+// Sync tampilan panel sesuai old()
 $('#panelInternal').hidden  = !modeIsInternal();
 $('#panelExternal').hidden  = !modeIsExternal();
 $('#customDefaultWrap').hidden = state.internalEmailType !== 'custom';
@@ -1343,10 +1573,225 @@ renderPreview();
 @if ($errors->any())
     showErrorPopup(@json($errors->all()));
 @endif
-</script>
 
-@endsection
+(function () {
+    const BACKUP_KEY = 'email_blast_failure_backup';
 
-@section('script-base')
-    @include('kelola_data.pegawai.js.alert-success-from-controller')
-@endsection
+    function htmlToText(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+
+        div.querySelectorAll('br').forEach(el => {
+            el.replaceWith('\n');
+        });
+
+        div.querySelectorAll('p, div').forEach(el => {
+            el.appendChild(document.createTextNode('\n'));
+        });
+
+        return div.textContent
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+    }
+
+    function getValue(name) {
+        const field = document.querySelector(
+            `[name="${name}"]`
+        );
+
+        return field ? field.value.trim() : '';
+    }
+
+    function getJson(name) {
+        try {
+            return JSON.parse(getValue(name) || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function extractEmails(data) {
+        const emails = [];
+
+        function scan(value) {
+            if (typeof value === 'string') {
+                const matches = value.match(
+                    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g
+                );
+
+                if (matches) {
+                    emails.push(...matches);
+                }
+            } else if (Array.isArray(value)) {
+                value.forEach(scan);
+            } else if (value && typeof value === 'object') {
+                Object.values(value).forEach(scan);
+            }
+        }
+
+        scan(data);
+
+        return [...new Set(emails)];
+    }
+
+        function createBackup() {
+            if (typeof syncBodyInput === 'function') {
+                syncBodyInput();
+            }
+
+            const subject = getValue('subject');
+
+            const body = htmlToText(
+                document.querySelector('#bodyInput')?.value ||
+                document.querySelector('#bodyEditor')?.innerHTML ||
+                ''
+            );
+
+            const internalTargets = getJson('user_email_targets');
+            const internalEmails = extractEmails(internalTargets);
+
+            const internalRecipients = internalEmails.length
+                ? internalEmails
+                : Array.from(
+                    document.querySelectorAll('[name="user_ids[]"]')
+                )
+                    .map(el => el.value.trim())
+                    .filter(Boolean);
+
+            const externalRecipients = Array.from(
+                document.querySelectorAll('[name="external_emails[]"]')
+            )
+                .map(el => el.value.trim())
+                .filter(Boolean);
+
+            const attachmentType = getValue('attachment_type');
+            const attachmentUrl = getValue('attachment_url');
+            const attachmentFile = document.querySelector(
+                '[name="attachment_file"]'
+            );
+
+            let attachment = '';
+
+            if (attachmentType === 'url' && attachmentUrl) {
+                attachment =
+                    'Jenis: URL\n' +
+                    attachmentUrl;
+            } else if (
+                attachmentType === 'file' &&
+                attachmentFile?.files?.length
+            ) {
+                attachment =
+                    'Jenis: File\n' +
+                    attachmentFile.files[0].name;
+            }
+
+            const variables = getJson('variables');
+
+            const hasVariables =
+                variables &&
+                typeof variables === 'object' &&
+                Object.keys(variables).length > 0;
+
+            let content = '';
+
+            content += 'SUBJECT:\n';
+            content += subject + '\n\n';
+
+            content += 'ISI PESAN:\n';
+            content += body + '\n\n';
+
+            content += 'PENERIMA INTERNAL:\n';
+            content += internalRecipients.length
+                ? internalRecipients.join('\n')
+                : '-';
+
+            content += '\n\n';
+
+            content += 'PENERIMA EXTERNAL:\n';
+            content += externalRecipients.length
+                ? externalRecipients.join('\n')
+                : '-';
+
+            if (attachment) {
+                content += '\n\nLAMPIRAN:\n';
+                content += attachment;
+            }
+
+            if (hasVariables) {
+                content += '\n\nVARIABLE:\n';
+                content += JSON.stringify(variables, null, 4);
+            }
+
+            return content;
+        }
+
+        const form = document.querySelector('#blastForm');
+
+        if (form) {
+            form.addEventListener('submit', function () {
+                try {
+                    const content = createBackup();
+
+                    sessionStorage.setItem(
+                        BACKUP_KEY,
+                        content
+                    );
+                } catch (e) {
+                    console.error('Gagal membuat backup:', e);
+                }
+            }, true);
+        }
+
+        function downloadBackup() {
+            const content = sessionStorage.getItem(BACKUP_KEY);
+
+            if (!content) {
+                return false;
+            }
+
+            const blob = new Blob(
+                [content],
+                { type: 'text/plain;charset=utf-8' }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = 'Backup_Email_Blast.txt';
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            sessionStorage.removeItem(BACKUP_KEY);
+
+            return true;
+        }
+
+        const systemFailure =
+            @json(session('email_blast_system_failure', false));
+
+        if (systemFailure) {
+            const downloaded = downloadBackup();
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Email Blast Gagal Diproses!',
+                    text: downloaded
+                        ? 'Terjadi kesalahan sistem. File backup otomatis telah diunduh. File TXT tersebut berisi Subject, Isi Pesan, Penerima, Lampiran, dan Variable yang sebelumnya Anda tulis. Silakan buka file tersebut apabila Anda sudah lupa isinya, kemudian ulangi proses pembuatan Email Blast.'
+                        : 'Terjadi kesalahan sistem. Namun, file backup tidak berhasil dibuat. Silakan periksa kembali form Anda.',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
+        }
+    })();
+    </script>
+    @endsection

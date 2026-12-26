@@ -29,7 +29,7 @@ use Illuminate\View\View;
 
 class AllAboutAuthController extends Controller
 {
-    
+
     public function starterSendToUsers()
     {
         $successEmails = [];
@@ -52,17 +52,21 @@ class AllAboutAuthController extends Controller
                 }
             }
 
-            return response()->json([
-                'success' => count($failedEmails) === 0,
-                'message' => 'Proses pengiriman email selesai.',
-                'data' => [
-                    'total_users' => $users->count(),
-                    'total_success' => count($successEmails),
-                    'total_failed' => count($failedEmails),
-                    'success_emails' => $successEmails,
-                    'failed_emails' => $failedEmails
-                ]
-            ], 200);
+            // return response()->json([
+            //     'success' => count($failedEmails) === 0,
+            //     'message' => 'Proses pengiriman email selesai.',
+            //     'data' => [
+            //         'total_users' => $users->count(),
+            //         'total_success' => count($successEmails),
+            //         'total_failed' => count($failedEmails),
+            //         'success_emails' => $successEmails,
+            //         'failed_emails' => $failedEmails
+            //     ]
+            // ], 200);
+
+            return redirect()
+                ->back()
+                ->with('success', 'Email Pemberitahuan berhasil dikirim!.');
 
         } catch (\Throwable $e) {
             return response()->json([
