@@ -182,9 +182,9 @@
 
 
         @if(config('app.testing_mode') === true)
-        <x-question-testing
-            route="{{ route('testing', ['kode' => $testing['kode'], 'nama_fitur' => $testing['name']]) }}"
-            fitur_code="{{ $testing['kode'] }}" fitur_name="{!! html_entity_decode($testing['name']) !!}" :config="$testingQuestions" />
+            <x-question-testing
+                route="{{ route('testing', ['kode' => $testing['kode'], 'nama_fitur' => $testing['name']]) }}"
+                fitur_code="{{ $testing['kode'] }}" fitur_name="{!! html_entity_decode($testing['name']) !!}" :config="$testingQuestions" />
         @endif
     @endif
 </body>
