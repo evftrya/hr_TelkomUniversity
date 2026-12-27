@@ -178,10 +178,5 @@
             ];
         @endphp
 
-        {{-- @if(config('app.testing_mode') === true)
-            <x-question-testing route="{{ route('testing', ['kode' => '1T3', 'nama_fitur' => 'ubah data pegawai']) }}"
-                page="{{ session('testing') }}" fitur_code="1T3" :config="$testingQuestions" />
-        @endif --}}
-
     @endif
 @endpush
