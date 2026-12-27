@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->forDeployment();
+        $this->forDevelopment();
     }
 
     public function forDeployment(){
