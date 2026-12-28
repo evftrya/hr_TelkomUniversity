@@ -18,6 +18,10 @@
             '#AF7AC5',
         ];
     }
+
+    $tools = [
+        ['Merge PDF', 'Gabung file PDF', route('merge-pdf'), 'fa-solid fa-file-circle-plus'],
+    ];
 @endphp
 
 
@@ -54,35 +58,60 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                <!-- App: Dashboard -->
-                @foreach ($moduls as $modul)
-                    <a href="{{ $modul[2] }}"
+            {{-- MODUL UTAMA --}}
+            <div class="mb-10">
+                <div class="mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-cubes text-blue-600"></i>
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-gray-100">Modul</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($moduls as $modul)
+                        <a href="{{ $modul[2] }}"
                         class="group route_pop_up relative flex flex-col items-center justify-center rounded-2xl bg-white p-6 border border-gray-200 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-blue-400 dark:bg-gray-900 dark:border-gray-700">
 
-                        <!-- Icon -->
-                        <div
-                            class="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white shadow-md transition-transform duration-300 group-hover:scale-110">
-                            <i class="{{ $modul[3] }} fa-2x"></i>
-                            <div class="absolute inset-0 rounded-2xl bg-white/10"></div>
-                        </div>
+                            <div class="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white shadow-md transition-transform duration-300 group-hover:scale-110">
+                                <i class="{{ $modul[3] }} fa-2x"></i>
+                                <div class="absolute inset-0 rounded-2xl bg-white/10"></div>
+                            </div>
 
-                        <!-- Text -->
-                        <div class="text-center">
-                            <p class="text-base font-semibold text-gray-900 dark:text-gray-100 leading-snug">
-                                {{ $modul[0] }}
-                            </p>
-                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 font-medium">
-                                {{ $modul[1] }}
-                            </p>
-                        </div>
+                            <div class="text-center">
+                                <p class="text-base font-semibold text-gray-900 dark:text-gray-100 leading-snug">{{ $modul[0] }}</p>
+                                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 font-medium">{{ $modul[1] }}</p>
+                            </div>
 
-                        <!-- Hover highlight -->
-                        <div
-                            class="pointer-events-none absolute inset-0 rounded-2xl bg-blue-100/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 dark:bg-blue-900/20">
-                        </div>
-                    </a>
-                @endforeach
+                            <div class="pointer-events-none absolute inset-0 rounded-2xl bg-blue-100/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 dark:bg-blue-900/20"></div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- AREA TOOLS --}}
+            <div class="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 p-5 dark:border-amber-700 dark:bg-amber-900/10">
+                <div class="mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-screwdriver-wrench text-amber-600"></i>
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-gray-100">Tools</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($tools as $tool)
+                        <a href="{{ $tool[2] }}"
+                        class="group route_pop_up relative flex flex-col items-center justify-center rounded-2xl bg-white p-6 border border-gray-200 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-amber-400 dark:bg-gray-900 dark:border-gray-700">
+
+                            <div class="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-400 text-white shadow-md transition-transform duration-300 group-hover:scale-110">
+                                <i class="{{ $tool[3] }} fa-2x"></i>
+                                <div class="absolute inset-0 rounded-2xl bg-white/10"></div>
+                            </div>
+
+                            <div class="text-center">
+                                <p class="text-base font-semibold text-gray-900 dark:text-gray-100 leading-snug">{{ $tool[0] }}</p>
+                                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 font-medium">{{ $tool[1] }}</p>
+                            </div>
+
+                            <div class="pointer-events-none absolute inset-0 rounded-2xl bg-amber-100/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 dark:bg-amber-900/20"></div>
+                        </a>
+                    @endforeach
+                </div>
             </div>
         </div>
         <div id="univ-notice-component">

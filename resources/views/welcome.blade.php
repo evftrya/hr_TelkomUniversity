@@ -19,7 +19,7 @@
 </head>
 @php
     $moduls = [
-        // ['Kinerja Pegawai', 'Analisis TPA', 'tes', 'fa-solid fa-chart-line', '#28B463'],
+        // ['Tools', 'Analisis TPA', 'tes', 'fa-solid fa-chart-line', '#28B463'],
         // ['DUPAK Dosen', 'Analisis Kedosenan', route('dupak.dashboard'), 'fa-solid fa-file-circle-check', '#AF7AC5'],
     ];
     // {{ dd(session('account')) }}
