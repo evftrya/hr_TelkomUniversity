@@ -55,60 +55,19 @@ use Illuminate\Support\Facades\Session;
 // use Webklex\PHPIMAP\ClientManager;
 use Webklex\IMAP\Facades\Client;
 
-Route::get('/test-imap', function () {
 
-    $results = [];
 
-    foreach (['default', 'domain'] as $account) {
-
-        try {
-            $client = Client::account($account);
-
-            $client->connect();
-
-            $folders = $client->getFolders();
-
-            $results[$account] = [
-                'success' => true,
-                'host' => $client->getConfig()->get('host'),
-                'folders' => $folders->pluck('name')->values(),
-            ];
-
-            $client->disconnect();
-
-        } catch (\Throwable $e) {
-
-            $errors = [];
-            $current = $e;
-
-            while ($current) {
-                $errors[] = [
-                    'exception' => get_class($current),
-                    'message' => $current->getMessage(),
-                ];
-
-                $current = $current->getPrevious();
-            }
-
-            $results[$account] = [
-                'success' => false,
-                'errors' => $errors,
-            ];
-        }
-    }
-
-    return response()->json($results);
-});
 
 Route::post('/testing/{kode}/{nama_fitur}', [TestingSIMDKController::class, 'submit_review'])->name('testing');
+Route::get('/merge-pdf', function () {
+    return view('others/tools/merge-dan-rename-pdf');
+})->name('merge-pdf');
 
 // Route::get('/test-skrg', function () {
 //     return view('testing');
 // });
 
-Route::get('/testForm', function () {
-    return view('testForm');
-})->name('testform');
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -197,7 +156,7 @@ Route::middleware(['auth',  CekFlashUser::class])->group(function () {
         Route::post('/{id}/resend',  [BlastEmailController::class, 'resend'])->name('resend');
         Route::delete('/{id}',       [BlastEmailController::class, 'destroy'])->name('destroy');
 
-    
+
         Route::post('/blast-email/{idBlast}/edit-recipient',
             [BlastEmailController::class, 'editRecipient'])
             ->name('edit-recipient');
